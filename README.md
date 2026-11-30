@@ -1,83 +1,94 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="public/brand/lumina-lockup-light.png">
-    <img src="public/brand/lumina-lockup.png" alt="Lumina" width="340">
+    <img src="public/brand/lumina-lockup.png" alt="Lumina" width="360">
   </picture>
 </p>
 
 <h1 align="center">Kenali penipuannya sebelum uangnya hilang.</h1>
 
 <p align="center">
-  Teman untuk memahami pesan mencurigakan, mempelajari modus penipuan,<br>
-  melatih keputusan, dan berbagi pengetahuan bersama komunitas.
+  Ruang belajar dan pemeriksa pesan untuk mengenali modus penipuan digital,<br>
+  melatih keputusan, dan berbagi pengalaman bersama komunitas.
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Next.js-16-171717?style=flat-square&logo=next.js" alt="Next.js 16">
-  <img src="https://img.shields.io/badge/React-19-087EA4?style=flat-square&logo=react&logoColor=white" alt="React 19">
+  <img src="https://img.shields.io/badge/Next.js-16.4-171717?style=flat-square&logo=next.js" alt="Next.js 16.4">
+  <img src="https://img.shields.io/badge/React-19.3-087EA4?style=flat-square&logo=react&logoColor=white" alt="React 19.3">
   <img src="https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript 5">
   <img src="https://img.shields.io/badge/PostgreSQL-18-4169E1?style=flat-square&logo=postgresql&logoColor=white" alt="PostgreSQL 18">
   <img src="https://img.shields.io/badge/Node.js-24-5FA04E?style=flat-square&logo=node.js&logoColor=white" alt="Node.js 24">
-  <img src="https://img.shields.io/badge/tests-1.286-2E7D32?style=flat-square&logo=jest&logoColor=white" alt="1.286 test cases">
+  <img src="https://img.shields.io/badge/skor-deterministik-2E7D32?style=flat-square" alt="Skor deterministik">
 </p>
 
 <p align="center">
-  <a href="#ringkasan">Ringkasan</a> ·
-  <a href="#fitur-utama">Fitur</a> ·
-  <a href="#arsitektur-singkat">Arsitektur</a> ·
+  <a href="#mengapa-lumina">Mengapa Lumina</a> ·
+  <a href="#permukaan-produk">Produk</a> ·
+  <a href="#arsitektur">Arsitektur</a> ·
+  <a href="#cara-kerja-penilaian">Penilaian</a> ·
+  <a href="#privasi-dan-batas-data">Privasi</a> ·
   <a href="#mulai-cepat">Mulai cepat</a> ·
   <a href="#konfigurasi">Konfigurasi</a> ·
   <a href="#pengujian-dan-kualitas">Pengujian</a> ·
+  <a href="#deployment">Deployment</a> ·
   <a href="#dokumentasi">Dokumentasi</a>
 </p>
 
 ---
 
-## Ringkasan
+<p align="center">
+  <img src="public/images/hero.jpg" alt="Seseorang memeriksa pesan di ponsel" width="880">
+</p>
 
-Lumina adalah aplikasi web untuk membantu masyarakat Indonesia mengenali
-penipuan digital sebelum kerugian terjadi. Pengguna dapat memeriksa pesan,
-memahami alasan di balik penilaian, mempelajari modus yang sedang beredar,
-berlatih menghadapi percakapan penipu, dan berdiskusi dengan komunitas.
+## Mengapa Lumina
 
-Produk ini dibangun di sekitar satu prinsip:
+Lumina dibangun untuk satu momen yang sangat spesifik: ketika seseorang
+menerima pesan yang terasa mendesak, dan harus memutuskan dalam hitungan menit
+apakah pesan itu asli atau jebakan.
 
-> **Penilaian risiko bersifat deterministik dan dihitung di perangkat.
-> Model bahasa hanya membantu menjelaskan, tidak pernah menentukan skor.**
+Kebanyakan alat berhenti pada label. Lumina menjelaskan **mengapa** sebuah pesan
+dinilai berisiko, **apa** yang bisa dilakukan berikutnya, dan **di mana** pola
+serupa bisa dipelajari. Tiga prinsip menjaga produk ini tetap jujur:
 
-Empat permukaan produk berbagi satu akun, satu basis data, dan satu mesin
-deteksi:
+1. **Skor tidak pernah dikarang model bahasa.** Penilaian 0–100 dihitung oleh
+   mesin deterministik di perangkat. Model bahasa hanya membantu menjelaskan,
+   tidak pernah menaikkan atau menurunkan skor.
+2. **Pesan yang diperiksa tetap di perangkat.** Tidak ada endpoint yang menerima
+   teks lengkap untuk dinilai. Server hanya menerima pertanyaan lanjutan,
+   ringkasan temuan tanpa kutipan, URL yang dipilih, atau hash berkas.
+3. **Setiap temuan dapat diaudit.** Sinyal membawa kutipan persis dari teks asli,
+   bobot, agen yang menemukannya, dan alasan di balik keputusan tersebut.
 
-| Permukaan | Rute | Peran |
-| --- | --- | --- |
-| **Companion** | `/companion` | Titik masuk: periksa pesan, tanyakan penjelasan, lanjutkan kasus. |
-| **Belajar** | `/belajar` | Materi terstruktur: anatomi modus, contoh, checklist, kuis, langkah pelaporan. |
-| **Simulasi** | `/simulasi` | Percakapan interaktif dengan penipu; keputusan dinilai di server. |
-| **Komunitas** | `/komunitas` | Diskusi publik, pelaporan konten, dan moderasi. |
-
-Fitur pendukung: pencarian lowongan dengan dua penilaian independen,
-verifikasi tautan opsional, akun dan progres, serta halaman profil.
+> Bantuan mengenali risiko, bukan jaminan keamanan. Verifikasi selalu melalui
+> kanal resmi.
 
 ---
 
-## Daftar isi
+## Sekilas produk
 
-- [Fitur utama](#fitur-utama)
-- [Arsitektur singkat](#arsitektur-singkat)
-- [Cara kerja penilaian](#cara-kerja-penilaian)
-- [Privasi dan batas data](#privasi-dan-batas-data)
-- [Teknologi](#teknologi)
-- [Mulai cepat](#mulai-cepat)
-- [Konfigurasi](#konfigurasi)
-- [Perintah npm](#perintah-npm)
-- [Struktur repositori](#struktur-repositori)
-- [Panduan penggunaan](#panduan-penggunaan)
-- [Pengujian dan kualitas](#pengujian-dan-kualitas)
-- [Deployment](#deployment)
-- [Dokumentasi](#dokumentasi)
-- [Batasan yang diketahui](#batasan-yang-diketahui)
-- [Kontribusi](#kontribusi)
-- [Atribusi](#atribusi)
+| Angka | Arti |
+| --- | --- |
+| **4 permukaan** | Companion, Belajar, Simulasi, dan Komunitas dalam satu akun. |
+| **12 modul** | Katalog Belajar dengan anatomi modus, contoh, kuis, dan langkah pelaporan. |
+| **9 skenario** | Latihan percakapan Simulasi dengan konsekuensi dan penilaian server. |
+| **8 agen** | Pemeriksa deterministik yang membaca pesan sebelum skor dihitung. |
+| **0 pesan** | Teks yang diperiksa tidak pernah dikirim ke server untuk dinilai. |
+
+---
+
+## Permukaan produk
+
+| Permukaan | Rute | Peran |
+| --- | --- | --- |
+| **Companion** | `/companion`, `/agen` | Periksa pesan, baca bukti, tanyakan penjelasan, simpan riwayat. |
+| **Belajar** | `/belajar`, `/belajar/[modul]`, `/belajar/latihan` | Materi terstruktur, kuis, dan pengulangan terjadwal. |
+| **Simulasi** | `/simulasi`, `/simulasi/[id]` | Percakapan dengan penipu; keputusan dinilai di server. |
+| **Komunitas** | `/komunitas`, `/komunitas/baru`, `/komunitas/[id]` | Diskusi publik, reaksi, simpan privat, pelaporan, moderasi. |
+| **Akun** | `/masuk`, `/daftar`, `/profil` | Sesi, progres, hasil, dan aktivitas. |
+
+Halaman operasional: `/admin` untuk peninjauan internal dan `/studio` untuk
+ruang kerja agen koding yang dibatasi allowlist. Keduanya tidak diindeks mesin
+pencari.
 
 ---
 
@@ -85,26 +96,30 @@ verifikasi tautan opsional, akun dan progres, serta halaman profil.
 
 ### Companion — periksa, pahami, bertindak
 
-- Tempel pesan mencurigakan dan dapatkan **skor 0–100**, tingkat risiko, sinyal
-  yang ditemukan, klasifikasi modus, dan 1–4 langkah tindakan.
-- Setiap sinyal menyertakan **kutipan bukti yang persis** dari teks yang
-  diperiksa, sehingga pengguna dapat melihat apa yang memicu penilaian.
-- Panel bukti dapat dibuka per temuan; agen analis menjelaskan perannya.
-- Pertanyaan lanjutan dijawab dengan bahasa alami, dengan fallback templat
-  ketika provider AI tidak dikonfigurasi.
-- Deteksi berjalan sepenuhnya di browser; pesan yang diperiksa tidak dikirim
-  ke server atau provider AI.
-- Pemeriksaan tambahan bersifat eksplisit: tautan dapat diperiksa melalui
-  url.vet, dan gambar dapat dibaca melalui vision. Keduanya hanya berjalan
-  setelah pengguna memilih.
+- **Skor 0–100** dengan tingkat risiko, sinyal berbobot, klasifikasi modus, dan
+  1–4 langkah tindakan.
+- **Kutipan bukti persis** untuk setiap sinyal, sehingga pengguna melihat bagian
+  teks yang memicu temuan, bukan ringkasan samar.
+- **Delapan agen pemeriksa** untuk pesan, tautan, identitas, percakapan, lowongan
+  kerja, marketplace, QRIS, dan email. Masing-masing menjelaskan perannya,
+  temuan, dan waktu prosesnya.
+- **Peta agen** di `/agen`: setiap agen menjelaskan perannya, temuan, dan waktu
+  prosesnya.
+- **Penjelasan lanjutan** dalam bahasa alami dengan fallback templat ketika
+  provider AI tidak dikonfigurasi.
+- **Riwayat per akun** yang dapat dibuka di perangkat lain; byte lampiran tidak
+  pernah disimpan di server.
+- **Pemeriksaan opsional dan eksplisit**: verifikasi tautan melalui url.vet dan
+  pembacaan gambar melalui vision hanya berjalan setelah pengguna memilih.
 
 ### Belajar — 12 modul terstruktur
 
-- Setiap modul berisi anatomi modus, contoh pesan, checklist tanda bahaya,
-  kuis pilihan ganda dengan pembahasan, dan langkah pelaporan.
+- Setiap modul berisi anatomi modus, contoh pesan, checklist tanda bahaya, kuis
+  pilihan ganda dengan pembahasan, dan langkah pelaporan.
 - Progres, jawaban, dan jadwal pengulangan tersimpan per akun.
 - Modul yang belum terbit ditandai **Segera** dan tidak dapat dibuka.
 - Status modul diturunkan dari konten yang tersedia, bukan dari teks statis.
+- Latihan mandiri menggabungkan kembali modul yang sudah dipelajari.
 
 ### Simulasi — berlatih mengambil keputusan
 
@@ -123,20 +138,7 @@ verifikasi tautan opsional, akun dan progres, serta halaman profil.
   postingan agen.
 - Postingan agen ditandai jelas; badge **Terverifikasi** berarti telah ditinjau
   moderator, bukan jaminan fakta.
-- Tidak ada unggahan berkas, DM, atau notifikasi email pada versi kompetisi.
-
-### Pencarian lowongan
-
-- Korpus lowongan nyata yang dipindai secara bertahap dari beberapa papan
-  lowongan, dengan penilaian ganda: **Sentinel** (struktur dan kepercayaan) dan
-  **Lumina** (isi pesan).
-- Rekomendasi gabungan mengikuti aturan **kehati-hatian menang**: jika salah
-  satu mesin mencurigakan, kartu menampilkan keduanya dan menyarankan waspada
-  atau hindari.
-- Filter pencarian, lokasi, gaji, dan "sembunyikan yang ditandai" berjalan di
-  browser terhadap snapshot korpus.
-- Pemindaian berjalan di latar belakang dengan kunci advisory PostgreSQL,
-  sehingga tidak pernah ada dua pemindaian bersamaan.
+- Tidak ada unggahan berkas, DM, atau notifikasi email pada versi ini.
 
 ### Akun dan profil
 
@@ -147,38 +149,49 @@ verifikasi tautan opsional, akun dan progres, serta halaman profil.
 
 ---
 
-## Arsitektur singkat
+## Arsitektur
 
 ```mermaid
-flowchart TD
-    U[Browser] -->|HTML / RSC / Server Action / fetch| P[Caddy<br/>TLS dan reverse proxy]
-    P --> N[Next.js 16<br/>App Router, Node 24]
+flowchart TB
+    U[Browser<br/>Companion · Belajar · Simulasi · Komunitas]
 
-    subgraph B[Browser]
-        E[Mesin skor deterministik]
-        S[Companion, Belajar, Simulasi, Komunitas]
+    subgraph Klien[Di dalam browser]
+        UI[Antarmuka React]
+        S[Mesin skor deterministik]
+        UI --- S
     end
 
+    U --> N[Next.js 16 App Router<br/>Server Components · Actions · Route Handlers]
     N --> DB[(PostgreSQL 18)]
-    N -.-> AI[Provider LLM<br/>opsional]
-    N -.-> V[url.vet<br/>opsional]
-    N -.-> J[Papan lowongan<br/>dan RDAP]
-
-    S --- E
-    E -.->|hanya ringkasan tanpa kutipan| AI
+    N -. opsional .-> LLM[Provider kompatibel OpenAI<br/>satu atau beberapa lane]
+    N -. opsional .-> NET[url.vet / RDAP]
+    S -. ringkasan tanpa kutipan .-> N
 ```
 
 - **Next.js App Router** melayani Server Components, Server Actions, dan route
-  handler API.
+  handler API dalam satu proses Node 24.
 - **PostgreSQL** adalah satu-satunya penyimpanan durabel: akun, sesi, progres,
-  hasil, komunitas, metadata Companion, dan korpus lowongan.
-- **Mesin skor** adalah modul TypeScript murni tanpa I/O, jam, atau randomness.
+  hasil, komunitas, metadata Companion, transkrip ternormalisasi, dan konten.
+- **Mesin skor** adalah modul TypeScript murni tanpa jaringan, jam, atau
+  randomness; input yang sama selalu menghasilkan keluaran yang sama.
 - **Provider AI bersifat opsional.** Tanpa provider, aplikasi tetap berfungsi
   dengan jawaban templat; fitur vision dan voice dinonaktifkan.
 - **Migrasi adalah satu-satunya DDL.** Aplikasi tidak pernah membuat tabel saat
   runtime.
 
-Detail lengkap: [docs/architecture/overview.md](docs/architecture/overview.md).
+### Batas yang tidak boleh dilanggar
+
+| Invarian | Konsekuensi |
+| --- | --- |
+| Satu mesin skor | Hanya `src/lib/scoring/score.ts` yang boleh melahirkan angka 0–100. |
+| Determinisme | Detektor tidak boleh memanggil jaringan, membaca jam, atau memakai randomness. |
+| Privasi pesan | Teks yang diperiksa tidak boleh masuk ke payload server atau provider AI. |
+| Database sebagai sumber durabel | State akun dan produk hidup di PostgreSQL, bukan di filesystem. |
+| Migrasi hanya DDL | Tidak ada `CREATE TABLE` saat start; migrasi aditif dan kompatibel mundur. |
+| Satu token ground per permukaan | Aplikasi memakai `.appnext`, landing memakai `.landing`, kanonik `:root`. |
+
+Detail lengkap ada di [ringkasan arsitektur](docs/architecture/overview.md) dan
+[invarian arsitektur](docs/architecture/README.md).
 
 ---
 
@@ -186,36 +199,61 @@ Detail lengkap: [docs/architecture/overview.md](docs/architecture/overview.md).
 
 ```mermaid
 flowchart LR
-    T[Teks pesan] --> N[Normalisasi]
+    T[Teks asli] --> N[Normalisasi]
     N --> D[Detektor paralel]
-    D --> M[Detektor pesan]
-    D --> L[Detektor tautan]
-    D --> I[Detektor identitas]
-    D --> C[Detektor percakapan]
-    M --> A[Agregasi sinyal]
-    L --> A
-    I --> A
-    C --> A
+    D --> A[Agregasi sinyal]
     A --> S[Skor 0-100]
-    S --> R[Risiko]
-    A --> K[Klasifikasi modus]
-    S --> V[Validasi kontrak]
+    S --> R[Tingkat risiko]
+    A --> M[Klasifikasi modus]
+    S --> V[Validator kontrak]
     R --> V
-    K --> V
-    V --> O[Hasil: skor, sinyal, bukti, saran]
+    M --> V
+    V --> O[Skor · sinyal · bukti · saran]
 ```
 
-1. **Normalisasi** menyatukan variasi penulisan tanpa mengubah bukti asli.
+1. **Normalisasi** menyatukan variasi penulisan tanpa mengubah teks asli yang
+   dipakai sebagai kutipan.
 2. **Detektor** mencari pola: permintaan OTP, transfer ke rekening pribadi,
    tautan mencurigakan, ketidakcocokan identitas, tekanan waktu, dan lainnya.
 3. **Agregasi** memberi bobot setiap sinyal, menerapkan aturan keras, dan
    menghasilkan skor bulat 0–100.
-4. **Risiko** diturunkan dari skor: `bersih`, `rendah`, `mencurigakan`, atau
-   `tinggi`.
-5. **Validasi kontrak** memastikan setidaknya satu sinyal, bukti berupa
+4. **Risiko** diturunkan dari skor, kecuali hard override permintaan
+   OTP/PIN/password yang memaksa minimal 70.
+5. **Validator kontrak** memastikan setidaknya satu sinyal, bukti berupa
    substring persis, urutan sinyal benar, dan saran terdiri dari 1–4 langkah.
 
-Kontrak dan daftar detektor: [docs/architecture/scoring-engine.md](docs/architecture/scoring-engine.md).
+| Skor | Tingkat | Warna |
+| --- | --- | --- |
+| 0–14 | **Bersih** | Hijau |
+| 15–39 | **Risiko rendah** | Hijau |
+| 40–69 | **Mencurigakan** | Kuning |
+| 70–100 | **Tinggi** | Merah |
+
+Klasifikasi modus hanya diberikan pada verdict level kecurigaan ke atas, agar
+pesan sah seperti konfirmasi transfer tidak diberi nama modus penipuan.
+
+Kontrak dan daftar detektor: [mesin skor](docs/architecture/scoring-engine.md).
+
+---
+
+## Companion dan orkestrasi
+
+Companion memisahkan **penilaian** dari **penjelasan**:
+
+- Penilaian berjalan lokal dan selesai tanpa jaringan.
+- Penjelasan memakai lane server bila provider tersedia.
+- Orkestrasi dapat memakai beberapa base URL model secara round-robin melalui
+  `LUMINA_LLM_LANES`; tanpa lane, satu provider dipakai.
+- Setiap giliran menghasilkan trace: agen, temuan, status, dan durasi. Trace
+  dapat diperiksa di `/agen`.
+- Ringkasan yang dikirim ke model tidak memuat teks pesan atau kutipan bukti.
+- Tool server yang tersedia terbatas pada kebutuhan percakapan, seperti
+  verifikasi tautan, draf laporan, dan pertanyaan klarifikasi.
+
+Tanpa `LUMINA_LLM_URL` dan `LUMINA_LLM_MODEL`, Companion tetap dapat menjelaskan
+temuan dengan templat deterministik. Ini adalah mode yang aman untuk demo offline.
+
+Detail lane, trace, dan kontrak payload: [Companion](docs/architecture/companion.md).
 
 ---
 
@@ -223,24 +261,23 @@ Kontrak dan daftar detektor: [docs/architecture/scoring-engine.md](docs/architec
 
 | Data | Meninggalkan perangkat? | Catatan |
 | --- | --- | --- |
-| Pesan yang diperiksa | **Tidak** | Dinilai di browser; tidak disimpan. |
-| Kutipan bukti | **Tidak** | Hanya label dan bobot yang dapat ikut ke ringkasan. |
-| Riwayat percakapan Companion | **Tidak** | Tidak disimpan di server. |
+| Pesan yang diperiksa | **Tidak** | Dinilai di browser; teks tidak disimpan. |
+| Kutipan bukti | **Tidak** | Hanya label, bobot, dan ringkasan tanpa kutipan yang dapat dikirim. |
+| Riwayat percakapan | Tersimpan per akun | Transkrip ternormalisasi untuk sinkronisasi lintas perangkat; byte lampiran, blob URL, dan kunci lokal dibuang. |
 | Pertanyaan lanjutan ke AI | Ya, jika AI aktif | Berisi pertanyaan pengguna dan ringkasan temuan tanpa kutipan. |
 | Gambar untuk vision | Ya, jika dipilih | Dikirim ke provider untuk ekstraksi teks. |
-| URL untuk verifikasi tautan | Ya, jika dipilih | Dikirim ke layanan url.vet; pesan dan skor tidak ikut. |
+| URL untuk verifikasi | Ya, jika dipilih | Dikirim ke url.vet; pesan dan skor tidak ikut. |
 | Akun, progres, hasil, komunitas | Ya | Disimpan di PostgreSQL; postingan komunitas bersifat publik. |
-| Korpus lowongan | Ya | Berisi data lowongan publik dan label turunan. |
 
 Jaminan yang diuji:
 
-- Skema payload AI menggunakan Zod `.strict()`, sehingga field tak dikenal
-  ditolak, bukan diteruskan diam-diam.
+- Skema payload AI memakai Zod `.strict()`, sehingga field tak dikenal ditolak.
 - Payload voice dan answer tidak memiliki field pesan atau kutipan bukti.
 - Skor dan risiko tidak pernah berasal dari model bahasa.
 - Verifikasi tautan tidak mengubah skor deterministik.
 
-Rincian threat model dan kontrol: [docs/architecture/security-privacy.md](docs/architecture/security-privacy.md).
+Rincian threat model, auth, dan kontrol: lihat [backend](docs/architecture/backend.md)
+dan [model data](docs/architecture/data-model.md).
 
 ---
 
@@ -248,8 +285,8 @@ Rincian threat model dan kontrol: [docs/architecture/security-privacy.md](docs/a
 
 | Lapisan | Teknologi | Versi |
 | --- | --- | --- |
-| Framework | Next.js App Router | 16.4.5 |
-| UI | React | 19.3.0 |
+| Framework | Next.js App Router | 16.4 |
+| UI | React | 19.3 |
 | Bahasa | TypeScript (strict) | 5.x |
 | Styling | Tailwind CSS | 4.x |
 | Komponen | shadcn/ui di atas Radix UI | — |
@@ -258,9 +295,41 @@ Rincian threat model dan kontrol: [docs/architecture/security-privacy.md](docs/a
 | Database | PostgreSQL, `pg` | 18.x |
 | Pengujian | Jest, React Testing Library | 30.x |
 | Lint dan format | Biome | 2.4 |
-| Deployment | Docker Compose, Caddy | — |
+| Deployment | Docker Compose + Caddy, atau systemd + nginx | — |
 
-Dependensi lengkap: [`package.json`](package.json).
+Dependensi lengkap: [`package.json`](package.json) dan lockfile.
+
+---
+
+## Struktur repositori
+
+```text
+src/
+  app/                 Rute App Router, layout, dan route handler API
+  components/          Shell aplikasi, UI, dan komponen per domain
+  lib/
+    scoring/           Mesin skor deterministik dan delapan detektor
+    contracts/         Kontrak Zod yang dibekukan
+    companion/         Riwayat, intent, penjelasan, attachment reader
+    orchestrator/      Lane model, loop agen, flag, trace
+    learning/          Modul, kuis, pengulangan, peta pola
+    simulasi/          Skenario, validasi, penilaian
+    community/         Store, aksi, moderasi
+    auth/              Sesi, akun, password, Google OAuth
+    verify/            Verifikasi tautan dan berkas
+    studio/            Akses ruang kerja internal
+    server/            Rate limit, klien LLM, helper request
+  styles/              Token dan stylesheet global
+content/               Katalog modul dan skenario (competition.json)
+migrations/            Migrasi PostgreSQL bernomor
+scripts/               Migrasi, seed, cleanup, impor, audit
+deploy/                Caddyfile dan skrip backup
+docs/                  Dokumentasi teknis dan produk
+public/                Logo, gambar, dan aset publik
+```
+
+Aturan rekayasa yang mengikat ada di [AGENTS.md](AGENTS.md). Status
+implementasi ringkas ada di [STATUS.md](STATUS.md).
 
 ---
 
@@ -268,42 +337,47 @@ Dependensi lengkap: [`package.json`](package.json).
 
 ### Prasyarat
 
-- **Node.js 24 atau lebih baru** dan npm.
-- **PostgreSQL 18** (versi terbaru juga dapat digunakan untuk pengembangan)
-  dengan database dan peran yang dapat menjalankan migrasi.
+- **Node.js 24 atau lebih baru** dan npm. Node 24 dibutuhkan karena skrip
+  migrasi dan seed menjalankan TypeScript secara langsung.
+- **PostgreSQL 18** (versi terbaru juga dapat dipakai untuk pengembangan).
 - Git.
 
 ### Instalasi lokal
 
 ```bash
-git clone https://github.com/vaskoyudha/Lumina.git
-cd Lumina
+git clone https://github.com/vaskoyudha/luminaaaa.git
+cd luminaaaa
 npm ci
 ```
 
-Salin konfigurasi contoh:
+Salin konfigurasi contoh, lalu sesuaikan `DATABASE_URL`:
 
 ```bash
 cp .env.example .env.local
 ```
 
-Edit `.env.local` dan sesuaikan `DATABASE_URL`. Untuk pengembangan lokal,
-`AUTH_URL` adalah `http://localhost:3000`. Jangan pernah memasukkan kredensial
-asli ke repositori.
+Untuk pengembangan lokal, `AUTH_URL` adalah `http://localhost:3000`. Jangan
+pernah memasukkan kredensial asli ke repositori.
 
 ```bash
-npm run db:migrate  # menerapkan seluruh migrasi PostgreSQL
-npm run db:seed     # mengisi modul, kuis, dan skenario awal
-npm run dev         # menjalankan server pengembangan
+npm run db:migrate   # menerapkan seluruh migrasi PostgreSQL
+npm run db:seed      # mengisi 12 modul dan 9 skenario
+npm run dev          # menjalankan server pengembangan
 ```
 
 Buka **[http://localhost:3000](http://localhost:3000)**.
 
-Seed bawaan bersifat aditif: konten yang sudah ada tidak ditimpa. Untuk
-mengganti konten tertentu secara eksplisit, gunakan `--replace` (lihat
-[Perintah npm](#perintah-npm)).
+Seed bersifat aditif; konten yang sudah ada tidak ditimpa. Untuk mengganti
+konten tertentu secara eksplisit:
 
-### Menjalankan dengan Docker Compose
+```bash
+npm run db:seed -- content/competition.json --replace
+```
+
+Jika `LUMINA_DEMO_EMAIL` dan `LUMINA_DEMO_PASSWORD` diisi, akun demo dibuat saat
+pertama kali dipakai.
+
+### Docker Compose
 
 ```bash
 cp .env.example .env.production
@@ -318,49 +392,58 @@ docker compose --env-file .env.production up -d app proxy
 curl -fsS "https://${DOMAIN}/api/health"
 ```
 
-Panduan lengkap, termasuk backup, restore, rollback, dan deployment native
-systemd: [docs/deploy.md](docs/deploy.md) dan
-[docs/architecture/operations.md](docs/architecture/operations.md).
-
 ---
 
 ## Konfigurasi
+
+Semua variabel dibaca di server kecuali yang memang publik. Referensi lengkap:
+[`.env.example`](.env.example).
 
 ### Inti
 
 | Variabel | Wajib | Kegunaan |
 | --- | --- | --- |
 | `DATABASE_URL` | Ya | Koneksi PostgreSQL untuk aplikasi. |
-| `TEST_DATABASE_URL` | Tidak | Database integrasi khusus; nama harus berakhiran `_test`. |
+| `TEST_DATABASE_URL` | Tidak | Database integrasi; nama harus berakhiran `_test`. |
 | `AUTH_URL` | Ya untuk OAuth | Origin publik kanonik; wajib HTTPS di produksi. |
 | `GOOGLE_CLIENT_ID` | Tidak | Mengaktifkan masuk dengan Google. |
 | `GOOGLE_CLIENT_SECRET` | Tidak | Secret OAuth Google; hanya di server. |
 | `NODE_ENV` | Otomatis | `production` mengaktifkan cookie `Secure`. |
+| `TRUST_PROXY` | `false` | Percaya `X-Lumina-Client-IP`; hanya di belakang proxy yang menimpa header. |
 
 Callback Google: `AUTH_URL + /api/auth/google/callback`.
 
-### AI dan verifikasi
+### AI dan orkestrasi
 
 | Variabel | Bawaan | Kegunaan |
 | --- | --- | --- |
-| `LUMINA_LLM_URL` | — | Base URL provider yang kompatibel dengan OpenAI. Kosong = mode templat. |
-| `LUMINA_LLM_MODEL` | — | Nama model. |
+| `LUMINA_LLM_URL` | — | Base URL provider kompatibel OpenAI. Kosong = mode templat. |
+| `LUMINA_LLM_MODEL` | — | Nama model utama. |
 | `LUMINA_LLM_KEY` | — | Bearer token provider; hanya di server. |
-| `LUMINA_AI_GLOBAL_LIMIT` | 200 | Batas global permintaan AI per menit (contoh Compose: 100). |
-| `URLVET_API_URL` | `https://api.url.vet` | Layanan verifikasi tautan; `off` menonaktifkan. |
-| `VERIFY_LINK` | `off` | Mengaktifkan pemeriksaan jaringan `/api/verify-link`. |
-| `VERIFY_FILE` | `off` | Mengaktifkan reputasi hash `/api/verify-file`. |
+| `LUMINA_LLM_FALLBACK_MODEL` | — | Model cadangan saat model utama gagal. |
+| `LUMINA_LLM_REASONING_EFFORT` | — | Tingkat penalaran model utama, jika didukung. |
+| `LUMINA_LLM_FALLBACK_REASONING_EFFORT` | — | Tingkat penalaran model cadangan. |
+| `LUMINA_LLM_LANES` | — | Daftar base URL dipisahkan koma; dipakai round-robin. |
+| `LUMINA_LLM_LANE_KEY` | `LUMINA_LLM_KEY` | Kunci bersama untuk lane. |
+| `LUMINA_AI_GLOBAL_LIMIT` | `200` | Batas global permintaan AI per menit. |
+| `LUMINA_COMPANION_ORCHESTRATOR` | aktif | `0`/`false`/`off`/`no` mematikan orkestrasi. |
+| `LUMINA_CONSENSUS_SCORE` | aktif | Skor konsensus antar-lane; dapat dimatikan. |
+| `LUMINA_SEMANTIC_SECOND_OPINION` | aktif | Opini semantik kedua; dapat dimatikan. |
+| `LUMINA_ORCHESTRATOR_DEADLINE_MS` | `120000` | Batas waktu orkestrasi, 10.000–180.000 ms. |
 
-### Fitur dan operasi
+### Verifikasi dan operasi
 
 | Variabel | Bawaan | Kegunaan |
 | --- | --- | --- |
+| `URLVET_API_URL` | `https://api.url.vet` | Layanan verifikasi tautan; `off` menonaktifkan. |
+| `VERIFY_LINK` | `off` | Mengaktifkan pemeriksaan tautan. |
+| `VERIFY_FILE` | `off` | Mengaktifkan reputasi hash berkas. |
 | `LUMINA_DEMO_EMAIL` | — | Akun demo yang dibuat saat pertama dipakai. |
 | `LUMINA_DEMO_PASSWORD` | — | Password akun demo; hanya dibaca di server. |
 | `COMMUNITY_MODERATOR_IDS` | — | UUID akun moderator, dipisahkan koma. |
-| `LOKER_SCAN_DATA_DIR` | `<cwd>/.scan-data` | Direktori data pemindai lowongan; harus dapat ditulis. |
-| `LOKER_PREWARM_INTERVAL_MS` | `21600000` (6 jam) | Jadwal pemindaian latar belakang; `0` menonaktifkan. |
-| `TRUST_PROXY` | `false` | Percaya `X-Lumina-Client-IP`; hanya di belakang proxy yang menimpa header. |
+| `STUDIO_ALLOWED_IDS` | — | UUID akun yang boleh membuka `/studio`. |
+| `STUDIO_APPEND_PROMPT` | — | Instruksi tambahan untuk agen Studio. |
+| `STUDIO_WORKSPACE_ROOT` | — | Akar workspace yang boleh disentuh Studio. |
 
 ### Docker Compose
 
@@ -372,8 +455,7 @@ Callback Google: `AUTH_URL + /api/auth/google/callback`.
 | `APP_DB_PASSWORD` | Ya | Password peran `lumina_app`; gunakan hex. |
 | `APP_IMAGE` | `lumina:local` | Tag image rilis untuk rollback. |
 
-Buat password terpisah dengan `openssl rand -hex 32`. Referensi lengkap:
-[`.env.example`](.env.example).
+Buat password terpisah dengan `openssl rand -hex 32`.
 
 ---
 
@@ -382,7 +464,7 @@ Buat password terpisah dengan `openssl rand -hex 32`. Referensi lengkap:
 | Perintah | Fungsi |
 | --- | --- |
 | `npm run dev` | Server pengembangan Next.js. |
-| `npm run build` | Build produksi; juga menjadi gerbang kualitas RSC. |
+| `npm run build` | Build produksi; juga menyiapkan symlink standalone. |
 | `npm run start` | Menjalankan build produksi. |
 | `npm run typecheck` | Pemeriksaan tipe `tsc --noEmit`. |
 | `npm run lint` | Lint dan pemeriksaan format Biome. |
@@ -391,81 +473,50 @@ Buat password terpisah dengan `openssl rand -hex 32`. Referensi lengkap:
 | `npm test` | Menjalankan seluruh tes Jest. |
 | `npm run test:watch` | Jest dalam mode watch. |
 | `npm run test:coverage` | Jest dengan laporan cakupan. |
-| `npm run verify` | typecheck → lint → test → build. Gerbang rilis. |
+| `npm run audit:security` | Audit pola berisiko pada kode dan konfigurasi. |
+| `npm run verify` | typecheck → lint → audit → test → build. Gerbang rilis. |
 | `npm run db:migrate` | Menerapkan migrasi PostgreSQL bernomor. |
-| `npm run db:seed` | Mengisi konten awal (aditif). |
+| `npm run db:seed` | Mengisi konten awal secara aditif. |
 | `npm run db:seed -- FILE --replace` | Mengganti konten dari berkas tertentu. |
-| `npm run db:seed:community` | Data demo Komunitas (jangan di produksi). |
-| `npm run db:seed:community:agents` | Postingan agen contoh (jangan di produksi). |
+| `npm run db:seed:community` | Data demo Komunitas; jangan di produksi. |
+| `npm run db:seed:community:agents` | Postingan agen contoh; jangan di produksi. |
 | `npm run db:cleanup` | Menghapus sesi, state OAuth, dan counter kedaluwarsa. |
 | `npm run db:import-sqlite` | Impor akun dari database SQLite lama. |
 | `npm run wip` | Laporan pekerjaan yang sedang berjalan. |
 
 ---
 
-## Struktur repositori
-
-```text
-src/
-  app/                 Rute App Router, layout, dan route handler API
-  components/          Shell aplikasi, UI, dan komponen per domain
-  lib/
-    scoring/           Mesin skor deterministik dan detektor
-    contracts/         Kontrak Zod yang dibekukan
-    companion/         Routing giliran, intent, penjelasan, riwayat
-    learning/          Modul, kuis, pengulangan, peta pola
-    simulasi/          Skenario, validasi, penilaian
-    community/         Store, aksi, moderasi
-    loker/             Pemindai lowongan, adapter, audit, verdict
-    auth/              Sesi, akun, password, Google OAuth
-    verify/            Verifikasi tautan dan berkas
-  styles/              Token dan stylesheet global
-content/               Materi awal Belajar dan Simulasi
-migrations/            Migrasi PostgreSQL bernomor
-scripts/               Migrasi, seed, cleanup, impor
-scanner/               Engine pemindai lowongan pihak ketiga
-deploy/                Caddyfile dan skrip backup
-docs/                  Dokumentasi teknis dan produk
-public/                Logo, gambar, dan aset publik
-```
-
-Aturan rekayasa yang mengikat ada di [AGENTS.md](AGENTS.md).
-
----
-
 ## Panduan penggunaan
 
 1. **Periksa.** Buka `/companion`, tempel pesan yang mencurigakan, lalu baca
-   skor, tingkat risiko, sinyal, dan panel bukti. Kutipan bukti menunjukkan
-   bagian teks yang memicu setiap temuan.
+   skor, tingkat risiko, sinyal, dan panel bukti.
 2. **Pahami.** Ajukan pertanyaan lanjutan tentang temuan atau langkah
    berikutnya. Jawaban tidak mengubah skor.
-3. **Pelajari.** Buka `/belajar`, pilih modul, dan selesaikan kuis. Masuk ke
+3. **Telusuri agen.** Buka `/agen` untuk melihat agen mana yang menemukan apa
+   dan berapa lama prosesnya.
+4. **Pelajari.** Buka `/belajar`, pilih modul, dan selesaikan kuis. Masuk ke
    akun untuk menyimpan progres dan jadwal pengulangan.
-4. **Berlatih.** Buka `/simulasi` dan pilih skenario yang tersedia. Ikuti
-   percakapan, pilih tindakan, dan tinjau hasil di akhir.
-5. **Berdiskusi.** Buka `/komunitas` untuk membaca. Masuk atau daftar untuk
+5. **Berlatih.** Buka `/simulasi`, pilih skenario, ikuti percakapan, dan tinjau
+   hasil di akhir.
+6. **Berdiskusi.** Buka `/komunitas` untuk membaca. Masuk atau daftar untuk
    membuat postingan, membalas, menyimpan, dan melaporkan konten.
-6. **Pantau.** Buka `/profil` setelah masuk untuk melihat progres dan hasil yang
+7. **Pantau.** Buka `/profil` setelah masuk untuk melihat progres dan hasil yang
    terkait dengan akun.
-
-> Hasil pemeriksaan adalah bantuan untuk mengenali risiko, bukan jaminan bahwa
-> suatu pesan, tautan, atau lowongan aman. Selalu verifikasi melalui kanal resmi.
 
 ---
 
 ## Pengujian dan kualitas
 
-Repositori ini memiliki lebih dari **1.200 kasus tes** dalam **173 berkas tes**
-pada baseline dokumentasi ini.
+Kualitas dijaga berlapis, bukan hanya di akhir:
 
 | Lapisan | Cakupan |
 | --- | --- |
 | Unit dan properti | Kontrak, detektor skor, normalisasi, parser, validasi skenario. |
 | Komponen | Composer, panel risiko, dialog, editor komunitas, navigasi responsif. |
-| Integrasi | Store dan aksi dengan PostgreSQL nyata: sesi, progres, komunitas, lowongan. |
+| Integrasi | Store dan aksi dengan PostgreSQL nyata: sesi, progres, komunitas. |
 | Kontrak API | 400/401/403/413/429/504, `no-store`, dan bentuk payload keluar. |
 | Build | `next build` menangkap pelanggaran batas server/client dan cache. |
+| Keamanan | `npm run audit:security` memeriksa pola berisiko dan konfigurasi. |
 
 Menjalankan tes integrasi:
 
@@ -484,8 +535,7 @@ npm run verify
 ```
 
 Tidak ada tes end-to-end browser di repositori; alur klik penuh diverifikasi
-secara manual. Detail dan batasan pengujian:
-[docs/architecture/testing.md](docs/architecture/testing.md).
+secara manual. Batasan ini disengaja agar suite tetap cepat dan deterministik.
 
 ---
 
@@ -495,23 +545,41 @@ Dua jalur didukung:
 
 | Jalur | Cocok untuk | Ringkasan |
 | --- | --- | --- |
-| Docker Compose + Caddy | Deployment portabel | PostgreSQL, app, dan TLS dalam Compose. |
-| Native + systemd + nginx | VPS yang sudah berjalan | `next start` di `127.0.0.1:3000`, nginx menangani TLS. |
+| **Docker Compose + Caddy** | Deployment portabel | PostgreSQL, app, dan TLS dalam Compose. |
+| **Native + systemd + nginx** | VPS yang sudah berjalan | `next start` di `127.0.0.1:3000`, nginx menangani TLS. |
 
-Urutan rilis yang benar:
+### Urutan rilis yang benar
 
 1. Backup database.
-2. Build image/artifact dengan tag unik.
+2. Build artifact dengan tag unik (commit SHA).
 3. Jalankan `npm run db:migrate` sebagai langkah terpisah.
 4. Ganti aplikasi tanpa build ulang saat start.
 5. Verifikasi `/api/health` dan satu halaman perwakilan.
-6. Gunakan penanda unik commit untuk memastikan bundle yang dilayani benar-benar
-   build terbaru.
+6. Pastikan penanda commit di bundle sama dengan artifact yang diuji.
 
 Migrasi harus tetap kompatibel mundur agar rollback image tidak memerlukan
-rollback skema. Jangan menghapus kolom atau tabel dalam jendela rilis yang sama.
+rollback skema.
 
-Checklist lengkap: [docs/architecture/operations.md](docs/architecture/operations.md).
+### Catatan produksi
+
+- **Sajikan `public/` dan `.next/static`.** Jika `next start` dijalankan dari
+  `.next/standalone`, salin kedua direktori tersebut; jika tidak, HTML dan API
+  hidup tetapi gambar serta chunk akan 404.
+- **Aktifkan kompresi dan HTTP/2** di reverse proxy. HTML RSC dapat melewati
+  1 MB sebelum kompresi.
+- **Set `TRUST_PROXY=true`** hanya jika proxy menimpa header IP klien.
+- **HTTPS wajib di produksi** agar cookie sesi `Secure` bekerja.
+- **Jangan jalankan seed demo di produksi.**
+
+### Kesehatan operasional
+
+```bash
+curl -fsS https://DOMAIN/api/health
+systemctl status lumina        # native
+docker compose ps              # compose
+```
+
+Log aplikasi tersedia melalui `journalctl -u lumina` atau `docker compose logs`.
 
 ---
 
@@ -521,30 +589,22 @@ Checklist lengkap: [docs/architecture/operations.md](docs/architecture/operation
 
 | Dokumen | Isi |
 | --- | --- |
-| [Indeks arsitektur](docs/architecture/README.md) | Peta dokumen, invarian, jalur baca, aturan pemeliharaan. |
-| [Ringkasan sistem](docs/architecture/overview.md) | Bentuk produk, prinsip, topologi, siklus hidup request. |
+| [Indeks arsitektur](docs/architecture/README.md) | Peta dokumen, invarian, dan aturan pemeliharaan. |
+| [Ringkasan sistem](docs/architecture/overview.md) | Bentuk produk, prinsip, topologi, siklus request. |
 | [Frontend](docs/architecture/frontend.md) | Rute, shell, komponen, token, rendering, aksesibilitas. |
 | [Backend](docs/architecture/backend.md) | RSC, Server Actions, route handler, batas body, API. |
 | [Model data](docs/architecture/data-model.md) | Tabel, constraint, indeks, migrasi, seed, retensi. |
 | [Mesin skor](docs/architecture/scoring-engine.md) | Kontrak, detektor, matematika skor, validator, evaluasi. |
-| [Companion](docs/architecture/companion.md) | Routing lane, trace agen, bukti, voice/vision, tools, privasi. |
-| [Belajar dan Simulasi](docs/architecture/learning-simulation.md) | Model konten, kuis, SRS, state machine, penilaian server. |
+| [Companion](docs/architecture/companion.md) | Lane, orkestrasi, trace, bukti, vision, privasi. |
+| [Belajar dan Simulasi](docs/architecture/learning-simulation.md) | Model konten, kuis, SRS, state machine, penilaian. |
 | [Komunitas](docs/architecture/community.md) | Domain diskusi, izin, moderasi, verifikasi, batasan. |
-| [Pemindai lowongan](docs/architecture/loker.md) | Pipeline crawl, adapter, dua verdict, lock, penjadwalan. |
-| [Keamanan dan privasi](docs/architecture/security-privacy.md) | Threat model, auth, otorisasi, rate limit, batas data. |
-| [Operasi](docs/architecture/operations.md) | Build, deploy, migrasi, backup, restore, rollback, observasi. |
-| [Pengujian](docs/architecture/testing.md) | Lapisan tes, database integrasi, gerbang rilis. |
-| [Keputusan](docs/architecture/decisions.md) | ADR dan konsekuensinya. |
-| [Glosarium](docs/architecture/glossary.md) | Istilah produk dan penipuan yang dipakai di kode. |
 
-### Dokumen produk dan fitur
+### Dokumen lain
 
-- [Indeks dokumentasi](docs/README.md) — peta seluruh dokumen.
-- [Rencana produk](docs/plan.md) dan [status implementasi](STATUS.md).
-- [Autentikasi](docs/auth.md) · [Belajar dan Simulasi](docs/learning-database.md) · [Komunitas](docs/community.md)
-- [Verifikasi tautan](docs/link-verification.md) · [Pencarian lowongan](docs/loker-tool.md) · [Panduan lowongan](docs/loker-tool-guide.md)
-- [Orkestrasi agent](docs/agent-orchestration.md) · [Template laporan](docs/report-template.md)
-- [Deployment](docs/deploy.md) · [Sistem desain AppNext](docs/design-system/appnext.md)
+- [Indeks dokumentasi](docs/README.md)
+- [Status implementasi](STATUS.md)
+- [Aturan rekayasa](AGENTS.md)
+- [Atribusi aset](ATTRIBUTION.md) dan [atribusi gambar](public/images/ATTRIBUTION.md)
 
 ---
 
@@ -553,18 +613,16 @@ Checklist lengkap: [docs/architecture/operations.md](docs/architecture/operation
 - **Belum ada verifikasi email dan reset password.** Akun dibuat tanpa
   konfirmasi kepemilikan email; pemulihan dilakukan oleh operator.
 - **Belum ada unggahan berkas, DM, realtime, atau notifikasi.** Komunitas
-  sengaja dibatasi untuk lingkup kompetisi.
+  sengaja dibatasi untuk lingkup ini.
 - **Tidak ada tes end-to-end browser.** Alur klik diverifikasi manual.
-- **Korpus lowongan bergantung pada pemindaian.** Hasil bukan indeks live dan
-  dapat tertinggal; kartu menampilkan jumlah sebenarnya.
-- **"Aman dilamar" bukan jaminan.** Panggilan telepon, chat, atau tawaran setelah
-  melamar tidak terlihat oleh pemindai.
 - **AI bersifat opsional.** Tanpa provider, jawaban memakai templat dan fitur
   vision/voice tidak tersedia.
-- **Asumsi satu host.** Lock advisory, direktori pemindaian lokal, dan pool
-  proses mengasumsikan satu instance aplikasi.
+- **Asumsi satu host.** Rate limit, sesi, dan deployment mengasumsikan satu
+  instance aplikasi.
 - **Moderator dikonfigurasi lewat environment.** Belum ada tabel peran atau UI
   pemberian akses.
+- **Bukan pengganti kanal resmi.** Hasil pemeriksaan adalah bantuan mengenali
+  risiko, bukan jaminan bahwa pesan, tautan, atau tawaran aman.
 
 ---
 
@@ -587,12 +645,31 @@ Checklist lengkap: [docs/architecture/operations.md](docs/architecture/operation
 Lumina menggunakan perangkat lunak dan aset pihak ketiga berikut. Masing-masing
 tetap mengikuti lisensinya sendiri.
 
-- **Framework dan pustaka:** [Next.js](https://nextjs.org/), [React](https://react.dev/), [Tailwind CSS](https://tailwindcss.com/), [shadcn/ui](https://ui.shadcn.com/), [Radix UI](https://www.radix-ui.com/), [Lucide](https://lucide.dev/), [Zod](https://zod.dev/), [node-postgres](https://node-postgres.com/), [Jest](https://jestjs.io/), [Testing Library](https://testing-library.com/), dan [Biome](https://biomejs.dev/). Dependensi lengkap dan versinya tercantum di [`package.json`](package.json) dan lockfile.
-- **Tampilan Komunitas:** adaptasi tata letak [ccrsxx/twitter-clone](https://github.com/ccrsxx/twitter-clone), berlisensi MIT. Lihat [pemetaan sumber](docs/community-ui-research.md) dan [teks lisensi](docs/licenses/twitter-clone-MIT.txt).
-- **Pemindai lowongan:** engine career-ops yang disertakan di [`scanner/`](scanner/), dengan [lisensi MIT dan pemberitahuan hak cipta](scanner/LICENSE); integrasinya dijelaskan di [panduan lowongan](docs/loker-tool.md).
-- **Verifikasi tautan:** [url.vet](https://github.com/urlvet/urlvet), layanan terpisah berlisensi AGPL-3.0; sumber data ancamannya dapat memiliki ketentuan tersendiri. Lihat [panduan verifikasi](docs/link-verification.md).
-- **Referensi desain:** [AppNext](https://appnext.framer.website/) untuk sistem desain aplikasi dan aset/tampilan Powder pada landing. Detail AppNext tersedia di [dokumentasi desain](docs/design-system/appnext.md).
-- **Foto:** beberapa potret berasal dari Unsplash; sumber tiap foto dan lisensinya dicatat di [atribusi gambar](public/images/ATTRIBUTION.md).
+- **Framework dan pustaka:** [Next.js](https://nextjs.org/),
+  [React](https://react.dev/), [Tailwind CSS](https://tailwindcss.com/),
+  [shadcn/ui](https://ui.shadcn.com/), [Radix UI](https://www.radix-ui.com/),
+  [Lucide](https://lucide.dev/), [Zod](https://zod.dev/),
+  [node-postgres](https://node-postgres.com/), [Jest](https://jestjs.io/),
+  [Testing Library](https://testing-library.com/), dan
+  [Biome](https://biomejs.dev/). Versi lengkap ada di
+  [`package.json`](package.json).
+- **Tampilan Komunitas:** adaptasi tata letak
+  [ccrsxx/twitter-clone](https://github.com/ccrsxx/twitter-clone), berlisensi
+  MIT.
+- **Verifikasi tautan:** [url.vet](https://github.com/urlvet/urlvet), layanan
+  terpisah berlisensi AGPL-3.0; sumber data ancamannya dapat memiliki ketentuan
+  tersendiri.
+- **Referensi desain:** [AppNext](https://appnext.framer.website/) untuk sistem
+  desain aplikasi dan aset/tampilan Powder pada landing.
+- **Foto:** beberapa potret berasal dari Unsplash; sumber tiap foto dan
+  lisensinya dicatat di [atribusi gambar](public/images/ATTRIBUTION.md).
+
+---
+
+## Lisensi
+
+Repositori ini privat dan tidak menerbitkan lisensi open source. Hubungi pemilik
+repositori untuk pertanyaan penggunaan, distribusi, atau komersialisasi.
 
 ---
 
