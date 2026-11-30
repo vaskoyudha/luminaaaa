@@ -1,0 +1,723 @@
+/*
+ * AppNext design tokens — extracted from https://appnext.framer.website/
+ * Measured 2026-11-04. Full provenance: docs/design-system/appnext.md
+ *
+ * `.appnext` is installed once, on `body` (src/app/layout.tsx), so the whole
+ * app sits on the light palette. Inside the subtree the legacy `--lumina-*`
+ * names are remapped to measured light values; outside it (the `.dark` block
+ * in globals.css) the original dark values stay untouched for legacy subtrees.
+ *
+ * Do not add a second `.appnext` wrapper — that double-defines the custom
+ * properties and makes an accidental dark island impossible to spot.
+ */
+
+@layer components {
+  .appnext {
+    /* palette */
+    --appnext-ink: #000000;
+    --appnext-ink-2: #121212;
+    --appnext-muted: #606060;
+    --appnext-surface: #f4f4f4;
+    --appnext-line: #eeeeee;
+    --appnext-white: #ffffff;
+    --appnext-accent: #1bab49;
+    --appnext-accent-deep: #0e7c36;
+    /* darker sibling of #1BAB49, for small text on white (4.5:1). The raw
+       accent is for fills and large type only. */
+    --appnext-accent-strong: #0b7a34;
+    --appnext-tint: #ebf9ff;
+    --appnext-blue: #40c6ff;
+    --appnext-blue-deep: #044680;
+    /* Danger is not in the Framer source; added as a measured extension so
+       wrong-answer and emergency states stay legible on a white ground.
+       Value: Tailwind red-600, the lightest red that keeps 4.6:1 on white. */
+    --appnext-danger: #dc2626;
+    --appnext-danger-deep: #991b1b;
+    --appnext-danger-wash: #fef2f2;
+    /* Warning extension, same provenance: amber-600 on white. */
+    --appnext-warn: #d97706;
+    /* Amber-600 reaches only 3.19:1 as text on white, so warning *text*
+       uses the next measured step (amber-700, 5.02:1). --appnext-warn stays
+       for bars/icons. */
+    --appnext-warn-deep: #b45309;
+    --appnext-warn-wash: #fffbeb;
+    /* Success wash (accent at low opacity on white) */
+    --appnext-accent-wash: #e9f9f0;
+    --appnext-accent-wash-2: #d3f2e1;
+    /* Success is a semantic state, not the brand accent. The warm workspace
+       palette remaps the accent family to orange, so correct-answer states
+       must not ride on --appnext-accent or they turn orange. */
+    --appnext-success: #1bab49;
+    --appnext-success-deep: #0e7c36;
+    --appnext-success-strong: #0b7a34;
+    --appnext-success-wash: #e9f9f0;
+    /* Dark chip ground for app mockups in marketing (never a text colour) */
+    --appnext-ink-3: #1c1c1c;
+
+    /* alpha steps used by the source */
+    --appnext-scrim-05: rgb(18 18 18 / 0.05);
+    --appnext-scrim-10: rgb(18 18 18 / 0.1);
+    --appnext-scrim-14: rgb(18 18 18 / 0.14);
+    --appnext-scrim-20: rgb(18 18 18 / 0.2);
+    --appnext-scrim-30: rgb(18 18 18 / 0.3);
+    --appnext-scrim-40: rgb(18 18 18 / 0.4);
+    --appnext-veil-05: rgb(255 255 255 / 0.05);
+    --appnext-veil-20: rgb(255 255 255 / 0.2);
+    --appnext-veil-40: rgb(255 255 255 / 0.4);
+    --appnext-veil-80: rgb(255 255 255 / 0.8);
+
+    /* shape */
+    --appnext-r-pill: 100px;
+    --appnext-r-card: 24px;
+    --appnext-r-md: 16px;
+    --appnext-r-sm: 12px;
+    --appnext-r-xs: 8px;
+    --appnext-r-2xs: 6px;
+    --appnext-r-3xs: 4px;
+    --appnext-r-4xs: 2px;
+    --appnext-r-phone: 42px 42px 40px 40px;
+
+    /* layout */
+    --appnext-container: 1200px;
+    --appnext-page: 1280px;
+
+    /* elevation */
+    --appnext-shadow-ambient:
+      0.06px 0.72px 0.73px -1.25px rgb(18 18 18 / 0.14),
+      0.23px 2.75px 2.76px -2.5px rgb(18 18 18 / 0.13), 1px 12px 12.04px -3.75px
+      rgb(18 18 18 / 0.05);
+    --appnext-shadow-soft:
+      0 0.6px 1.57px -1.5px rgb(0 0 0 / 0.17),
+      0 2.29px 5.95px -3px rgb(0 0 0 / 0.14),
+      0 10px 26px -4.5px rgb(0 0 0 / 0.02);
+    --appnext-shadow-ring: 0 0 0 1px #000 inset;
+
+    /* type */
+    --appnext-font: var(--font-sans), "Inter", system-ui, sans-serif;
+
+    color: var(--appnext-muted);
+    background: var(--appnext-white);
+    font-family: var(--appnext-font);
+    font-size: 16px;
+    line-height: 1.5;
+    font-weight: 300;
+    letter-spacing: 0.16px;
+  }
+
+  /* Headings track negative; body tracks positive. Weight inverts with size:
+     big type is light, small type is regular-to-medium. */
+  .appnext :where(h1) {
+    font-size: 42px;
+    line-height: 1.1;
+    font-weight: 500;
+    letter-spacing: -0.42px;
+    color: var(--appnext-ink);
+  }
+
+  .appnext :where(h2) {
+    font-size: 34px;
+    line-height: 1.2;
+    font-weight: 500;
+    letter-spacing: normal;
+    color: var(--appnext-ink);
+  }
+
+  .appnext :where(h3) {
+    font-size: 28px;
+    line-height: 1.3;
+    font-weight: 400;
+    color: var(--appnext-ink);
+  }
+
+  .appnext :where(p, li) {
+    font-size: 16px;
+    line-height: 1.5;
+    font-weight: 300;
+    letter-spacing: 0.16px;
+  }
+
+  .appnext-display {
+    font-size: 120px;
+    line-height: 1.1;
+    font-weight: 400;
+    letter-spacing: -3.6px;
+    color: var(--appnext-ink);
+  }
+
+  .appnext-hero {
+    font-size: 72px;
+    line-height: 1;
+    font-weight: 300;
+    letter-spacing: -0.8px;
+    color: var(--appnext-ink);
+  }
+
+  .appnext-lead {
+    font-size: 20px;
+    line-height: 1.4;
+    font-weight: 400;
+    letter-spacing: -0.3px;
+    color: var(--appnext-muted);
+  }
+
+  .appnext-caption {
+    font-size: 14px;
+    line-height: 1.5;
+    font-weight: 400;
+    letter-spacing: 0.14px;
+    color: var(--appnext-muted);
+  }
+
+  .appnext-container {
+    width: 100%;
+    max-width: var(--appnext-container);
+    margin-inline: auto;
+    padding-inline: 24px;
+  }
+
+  .appnext-card {
+    background: var(--appnext-white);
+    border-radius: var(--appnext-r-card);
+    box-shadow: var(--appnext-shadow-ambient);
+  }
+
+  /* Actions. Defined once here because marketing markup composes it with
+     Tailwind utilities; without a base the class resolves to nothing and the
+     CTA renders as bare text. 44px tall so it clears the 24px WCAG 2.5.8
+     minimum with room to spare on a phone. */
+  .appnext-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 10px 20px;
+    border-radius: var(--appnext-r-pill);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.2;
+    text-align: center;
+    transition:
+      background-color 160ms ease-out,
+      color 160ms ease-out,
+      border-color 160ms ease-out;
+  }
+
+  .appnext-button--primary {
+    background: var(--appnext-accent-deep);
+    color: var(--appnext-white);
+  }
+
+  .appnext-button--primary:hover {
+    background: var(--appnext-accent-strong);
+  }
+
+  /* Inline text links that must still own a 24px tap area. */
+  .appnext-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 24px;
+  }
+
+  /* ---- Learning surfaces (Stream B) --------------------------------------
+     The course is read on phones in bright rooms. Cards keep the AppNext
+     shape; state colours come from tokens so no hex lives in TSX. Actions use
+     the shadcn `Button`, cards the shadcn `Card` — no parallel class system. */
+
+  /* A surface band (alternating section ground) */
+  .appnext-band {
+    background: var(--appnext-surface);
+  }
+
+  /* ---- Course art ---------------------------------------------------------
+     The reference dashboard opens each card with a painted thumbnail. Lumina
+     ships no stock photography, so the same slot is filled with token-drawn
+     art: a warm wash, two radial lights and the module number. A muted variant
+     keeps "segera" modules visually distinct without inventing a cover. */
+  .appnext-cover {
+    background-color: var(--lumina-brand-soft);
+    background-image:
+      radial-gradient(
+        circle at 82% 16%,
+        color-mix(in oklab, var(--lumina-brand-glow) 60%, transparent) 0%,
+        transparent 40%
+      ),
+      radial-gradient(
+        circle at 12% 92%,
+        color-mix(in oklab, var(--lumina-brand-line) 90%, transparent) 0%,
+        transparent 55%
+      ),
+      linear-gradient(
+        135deg,
+        var(--lumina-brand-tint) 0%,
+        var(--lumina-brand-soft) 55%,
+        var(--lumina-brand-soft-2) 100%
+      );
+  }
+
+  .appnext-cover--muted {
+    background-color: var(--lumina-brand-tint);
+    background-image:
+      radial-gradient(
+        circle at 82% 16%,
+        color-mix(in oklab, var(--lumina-brand-glow) 38%, transparent) 0%,
+        transparent 45%
+      ),
+      radial-gradient(
+        circle at 12% 92%,
+        color-mix(in oklab, var(--lumina-brand-line) 50%, transparent) 0%,
+        transparent 55%
+      ),
+      linear-gradient(
+        135deg,
+        var(--appnext-white) 0%,
+        var(--lumina-brand-tint) 60%,
+        var(--lumina-brand-soft) 100%
+      );
+  }
+
+  /* Campaign band for the catalog hero and the profile-card header. The base
+     ground is the deep brand stop so white copy stays legible; the radial is
+     decoration only. */
+  .appnext-campaign {
+    background-color: var(--lumina-brand-strong);
+    background-image:
+      radial-gradient(
+        circle at 86% 8%,
+        color-mix(in oklab, var(--lumina-brand-glow) 55%, transparent) 0%,
+        transparent 45%
+      ),
+      linear-gradient(
+        120deg,
+        var(--lumina-brand-strong) 0%,
+        var(--lumina-brand) 58%,
+        var(--lumina-brand-strong) 100%
+      );
+  }
+
+  /* Readability scrim for a painted cover that carries white overlay copy.
+     Kept in the token file so no rgb/hex literal lives in a component. */
+  .appnext-cover-scrim {
+    background-image: linear-gradient(
+      to bottom,
+      color-mix(in oklab, var(--appnext-ink-2) 32%, transparent) 0%,
+      transparent 42%,
+      color-mix(in oklab, var(--appnext-ink-2) 26%, transparent) 100%
+    );
+  }
+
+  /* ---- Course catalog & player (from reference platforms) -----------------
+     Coursera/Udemy catalog cards, Duolingo-ish learning path, Khan-style
+     visible momentum. All of it stays inside AppNext tokens. */
+
+  /* Featured "start here" band: the one module that is fully written gets the
+     hero treatment, per Duolingo's single next action. */
+  .appnext-featured {
+    border-radius: var(--appnext-r-card);
+    background: var(--appnext-ink-2);
+    color: var(--appnext-veil-80);
+    padding: 28px;
+  }
+
+  .appnext-featured :where(h2, h3) {
+    color: var(--appnext-white);
+  }
+
+  .appnext-featured :where(p, li) {
+    color: var(--appnext-veil-80);
+  }
+
+  /* Progress ring (SVG) track — Khan/Coursera momentum cue */
+  .appnext-ring-track {
+    stroke: var(--appnext-line);
+  }
+
+  .appnext-ring-fill {
+    stroke: var(--lumina-brand);
+    transition: stroke-dashoffset 240ms ease-out;
+  }
+
+  /* Vertical learning path: node dots connected by a line (Duolingo path) */
+  .appnext-path {
+    position: relative;
+  }
+
+  .appnext-path::before {
+    content: "";
+    position: absolute;
+    top: 14px;
+    bottom: 14px;
+    left: 13px;
+    width: 2px;
+    background: var(--appnext-line);
+  }
+
+  .appnext-path > li {
+    position: relative;
+  }
+
+  /* Chat bubble for the anonymised example message */
+  .appnext-chat {
+    background: var(--appnext-white);
+    border: 1px solid var(--appnext-line);
+    border-radius: 18px 18px 18px 6px;
+    padding: 14px 16px;
+    box-shadow: var(--appnext-shadow-soft);
+  }
+
+  .appnext-chat-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    color: var(--appnext-muted);
+  }
+
+  /* Sticky curriculum sidebar on the module player (desktop only) */
+  .appnext-toc {
+    position: sticky;
+    top: 88px;
+  }
+
+  .appnext-toc-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 9px 12px;
+    border-radius: var(--appnext-r-sm);
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--appnext-muted);
+    transition:
+      background-color 160ms ease-out,
+      color 160ms ease-out;
+  }
+
+  .appnext-toc-link:hover {
+    background: var(--appnext-surface);
+    color: var(--appnext-ink);
+  }
+
+  /* Numbered step marker (anatomy, report order) */
+  .appnext-step-dot {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 999px;
+    background: var(--appnext-ink-2);
+    color: var(--appnext-white);
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  .appnext-danger-dot {
+    display: inline-flex;
+    flex: none;
+    width: 8px;
+    height: 8px;
+    margin-top: 8px;
+    border-radius: 999px;
+    background: var(--appnext-danger);
+  }
+
+  /* Highlighted dangerous fragment inside the anonymised example */
+  .appnext-mark {
+    background: var(--appnext-danger-wash);
+    color: var(--appnext-danger-deep);
+    border-radius: 4px;
+    padding-inline: 2px;
+    box-shadow: inset 0 0 0 1px var(--appnext-danger);
+  }
+
+  /* Focus ring that stays visible on a white ground. */
+  .appnext :focus-visible {
+    outline: 2px solid var(--appnext-accent-deep);
+    outline-offset: 2px;
+  }
+
+  /* The deep green ring disappears on the campaign orange (about 1:1).
+     Invert it there so hero CTAs keep a visible keyboard ring. */
+  .appnext-campaign :focus-visible {
+    outline-color: var(--appnext-white);
+  }
+
+  /* ---- Legacy utility remap ----------------------------------------------
+     Existing components colour themselves with the dark `--lumina-*`
+     utilities (`bg-panel`, `text-dim`, `border-line`…). Inside an `.appnext`
+     subtree those names resolve to the light palette instead, so a whole
+     surface turns light by wrapping it — no component edits, and the dark
+     values stay intact outside `.appnext`. New code should use the
+     `--appnext-*` names directly; this bridge is for migration.
+
+     The remap is done at the *variable* level, not by re-declaring utility
+     classes: `.appnext{--lumina-txt:…}` wins inside the subtree regardless of
+     stylesheet layer order, so `text-txt`, `text-dim/60`, `bg-panel-2` and the
+     shadcn `--foreground`/`--muted-foreground` aliases all resolve to the
+     measured AppNext values (appnext.md:31-33). Contrast on white:
+     ink 21:1, muted #606060 6.29:1, accent-deep 5.31:1, danger 4.83:1,
+     warn-deep 5.02:1. The dark --lumina-* values above stay untouched for
+     any subtree outside `.appnext`. */
+
+  /* Variable-level remap (see note above). Opacity suffixes on these utilities
+     (text-dim/60, text-txt/90) blend toward the background, which drops small
+     text below WCAG AA on a white ground; the class-level rules below pin
+     those variants to solid `muted` instead. */
+  .appnext {
+    --lumina-bg: #ffffff;
+    --lumina-panel: #ffffff;
+    --lumina-panel-2: #f4f4f4;
+    --lumina-line: #eeeeee;
+    --lumina-txt: #000000;
+    --lumina-dim: #606060;
+    --lumina-danger: #dc2626;
+    --lumina-warn: #b45309;
+
+    --background: #ffffff;
+    --foreground: #000000;
+    --card: #ffffff;
+    --card-foreground: #121212;
+    --popover: #ffffff;
+    --popover-foreground: #121212;
+    --primary: #121212;
+    --primary-foreground: #ffffff;
+    --secondary: #f4f4f4;
+    --secondary-foreground: #121212;
+    --muted: #f4f4f4;
+    --muted-foreground: #606060;
+    --accent: #f4f4f4;
+    --accent-foreground: #121212;
+    --destructive: #991b1b;
+    --border: #eeeeee;
+    --input: #eeeeee;
+    --ring: #ea580c;
+    --sidebar: #ffffff;
+    --sidebar-foreground: #121212;
+    --sidebar-primary: #ea580c;
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: #f4f4f4;
+    --sidebar-accent-foreground: #121212;
+    --sidebar-border: #eeeeee;
+    --sidebar-ring: #ea580c;
+  }
+
+  /*
+   * Workspace warm palette — the supplied Lumina dashboard reference.
+   *
+   * The chat/learning workspace (`WorkspaceFrame` sets `data-workspace`) is the
+   * one surface that reads as warm paper with a flame accent. Scoping the remap
+   * here keeps the marketing, darurat, admin and auth surfaces on the neutral
+   * AppNext palette while the dashboard, sidebar and companion share the same
+   * colour contract. Both the legacy `--lumina-*` names and the shadcn aliases
+   * are remapped, otherwise `Card` keeps its pure-white `--card` and floats on
+   * the peach ground.
+   */
+  [data-workspace] {
+    /* The supplied dashboard reference runs on Plus Jakarta Sans; scope it to
+       the workspace so the sidebar and dashboard match without touching the
+       marketing, auth, darurat, or admin surfaces. */
+    font-family:
+      var(--font-jakarta), var(--font-sans), ui-sans-serif, system-ui,
+      sans-serif;
+    /* The reference sets these on `*`; inheriting them here keeps Plus Jakarta
+       from rendering heavier than the supplied screenshot on Linux/GTK. */
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    --appnext-white: #fff9f5;
+    --appnext-ink: #231e1b;
+    --appnext-ink-2: #1f1b18;
+    --appnext-muted: #7a6f68;
+    --appnext-surface: #f8ece4;
+    --appnext-line: #f3e5dc;
+    --appnext-accent: #f05a1a;
+    --appnext-accent-deep: #e85515;
+    --appnext-accent-strong: #c2410c;
+    /* Success stays green here on purpose: correctness is not brand chrome. */
+    --appnext-success: #1bab49;
+    --appnext-success-deep: #0e7c36;
+    --appnext-success-strong: #0b7a34;
+    --appnext-success-wash: #e9f9f0;
+    --appnext-tint: #fdece2;
+
+    --lumina-bg: #fff9f5;
+    --lumina-panel: #fff9f5;
+    --lumina-panel-2: #f8ece4;
+    --lumina-line: #f3e5dc;
+    --lumina-field: #f8ece4;
+    --lumina-txt: #231e1b;
+    --lumina-dim: #7a6f68;
+
+    --lumina-ink: #231e1b;
+    --lumina-ink-hover: #3a2f28;
+    --lumina-ink-soft: #4a433e;
+    --lumina-ink-mute: #6c635d;
+    --lumina-ink-faint: #857971;
+    --lumina-ink-line: color-mix(in oklab, var(--lumina-txt) 12%, transparent);
+    --lumina-chip: #fde6d8;
+    --lumina-chip-hover: #fbd9c6;
+    --lumina-edge: #f3e5dc;
+    --lumina-hairline: #efe3da;
+    --lumina-hairline-strong: #e6d4c8;
+
+    --lumina-brand: #f05a1a;
+    --lumina-brand-strong: #e85515;
+    --lumina-brand-soft: #fde6d8;
+    --lumina-brand-soft-2: #fce8dc;
+    --lumina-brand-tint: #fdece2;
+    --lumina-brand-line: #f6cfb8;
+    --lumina-brand-glow: #f97316;
+    --lumina-brand-ink: #c2410c;
+    --lumina-brand-ink-soft: #9a3412;
+    --lumina-brand-chip: #fde6d8;
+    --lumina-brand-chip-ink: #ea580c;
+    --lumina-brand-edge: #f6cfb8;
+    --lumina-brand-edge-soft: #fdece2;
+
+    --background: #fff9f5;
+    --foreground: #231e1b;
+    --card: #fff9f5;
+    --card-foreground: #231e1b;
+    --popover: #fff9f5;
+    --popover-foreground: #231e1b;
+    --primary: #231e1b;
+    --primary-foreground: #fff9f5;
+    --secondary: #f8ece4;
+    --secondary-foreground: #231e1b;
+    --muted: #f8ece4;
+    --muted-foreground: #7a6f68;
+    --accent: #f8ece4;
+    --accent-foreground: #231e1b;
+    --destructive: #b91c1c;
+    --border: #f3e5dc;
+    --input: #f3e5dc;
+    --ring: #f05a1a;
+    --sidebar: #fff9f5;
+    --sidebar-foreground: #231e1b;
+    --sidebar-primary: #f05a1a;
+    --sidebar-primary-foreground: #fff9f5;
+    --sidebar-accent: #f8ece4;
+    --sidebar-accent-foreground: #231e1b;
+    --sidebar-border: #f3e5dc;
+    --sidebar-ring: #f05a1a;
+
+    /* The reference ground is a peach field that gets deeper at the bottom,
+       so the cream cards read as lifted instead of outlined. The three stops
+       are tokens because the composer fade at the bottom of the transcript
+       must match the ground instead of washing it out with cream. */
+    --appnext-field-top: #fdf1e8;
+    --appnext-field-mid: #fce5d7;
+    --appnext-field-bottom: #fad9c6;
+    background-image:
+      radial-gradient(
+        circle at 34% 6%,
+        color-mix(in oklab, var(--appnext-field-mid) 92%, transparent) 0%,
+        transparent 58%
+      ),
+      radial-gradient(
+        circle at 100% 0%,
+        color-mix(in oklab, #f6ad85 34%, transparent) 0%,
+        transparent 42%
+      ),
+      linear-gradient(
+        165deg,
+        var(--appnext-field-top) 0%,
+        var(--appnext-field-mid) 60%,
+        var(--appnext-field-bottom) 100%
+      );
+  }
+
+  .appnext :where(.bg-bg) {
+    background-color: var(--appnext-white);
+  }
+  .appnext :where(.bg-panel) {
+    background-color: var(--appnext-white);
+  }
+  .appnext :where(.bg-panel-2) {
+    background-color: var(--appnext-surface);
+  }
+  .appnext :where(.bg-panel\/30, .bg-panel\/50) {
+    background-color: var(--appnext-surface);
+  }
+  .appnext :where(.text-txt) {
+    color: var(--appnext-ink);
+  }
+  .appnext :where(.text-dim) {
+    color: var(--appnext-muted);
+  }
+  .appnext :where(.text-dim\/70, .text-dim\/60, .text-dim\/50) {
+    color: var(--appnext-muted);
+  }
+  .appnext :where(.text-txt\/90) {
+    color: var(--appnext-ink-2);
+  }
+  .appnext :where(.border-line) {
+    border-color: var(--appnext-line);
+  }
+  .appnext :where(.divide-line) > :not([hidden]) ~ :not([hidden]) {
+    border-color: var(--appnext-line);
+  }
+  .appnext :where(.text-danger) {
+    color: var(--appnext-danger);
+  }
+  .appnext :where(.bg-danger) {
+    background-color: var(--appnext-danger);
+  }
+  .appnext :where(.bg-danger\/5, .bg-danger\/10, .bg-danger\/20) {
+    background-color: var(--appnext-danger-wash);
+  }
+  .appnext :where(.border-danger\/40, .border-danger\/50, .border-danger\/60) {
+    border-color: var(--appnext-danger);
+  }
+  .appnext :where(.text-warn) {
+    color: var(--appnext-warn-deep);
+  }
+  .appnext :where(.bg-warn) {
+    background-color: var(--appnext-warn);
+  }
+  .appnext :where(.border-warn\/40) {
+    border-color: var(--appnext-warn);
+  }
+
+  @media (max-width: 767px) {
+    .appnext-display {
+      font-size: 49px;
+      line-height: 1.1;
+      letter-spacing: -1.2px;
+    }
+
+    .appnext-hero {
+      font-size: 42px;
+      line-height: 1.1;
+      letter-spacing: -0.4px;
+    }
+
+    .appnext :where(h1) {
+      font-size: 34px;
+      line-height: 1.2;
+    }
+
+    .appnext :where(h2) {
+      font-size: 28px;
+    }
+  }
+}
+
+/*
+ * Card ring — outside `@layer components` on purpose.
+ * The shadcn Card ships `ring-1 ring-foreground/10` as a *utility*; utilities
+ * outrank every layer, so a rule inside one cannot remove it. AppNext cards are
+ * borderless (appnext.md, rule e), and on a white ground a 1px ring reads as a
+ * drawn border. Unlayered declarations beat layered utilities, so this resets
+ * the ring variable — while each card still chooses its own radius and
+ * elevation (ambient for resting cards, soft for review rows) through utilities,
+ * which this rule deliberately does not touch.
+ */
+.appnext :where([data-slot="card"]) {
+  --tw-ring-shadow: 0 0 #0000;
+}

@@ -1,0 +1,144 @@
+"use client";
+
+import {
+  Bot,
+  GraduationCap,
+  type LucideIcon,
+  MessageSquare,
+  Swords,
+  UsersRound,
+} from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Fragment } from "react";
+import { cn } from "@/lib/utils";
+
+/**
+ * Navigation — a stacked block inside the chat sidebar.
+ *
+ * The shell follows the Cortex skeleton: one left column holding brand,
+ * new-chat action, search, destinations, and history. The destinations live
+ * here as labelled rows and fold to icon-only squares when the sidebar is
+ * collapsed, so the collapsed rail is the same navigation, not a second one.
+ *
+ * The rows stay one per line: two columns halved the usable width and clipped
+ * "Companion" at 11.5px, which reads as a broken label rather than a name.
+ *
+ * "Agen" is a route: `/agen` owns the detector overview. It sits directly
+ * under Companion at the same level, gets its active highlight from the
+ * pathname like every other destination, and in the 60px rail it survives as
+ * the Bot icon with the same accessible name. `< 768px` the sidebar is a
+ * drawer and this block rides inside it.
+ */
+
+const DESTINATIONS: {
+  href: string;
+  label: string;
+  icon: LucideIcon;
+  /** Rendered separately at the bottom: it is not a peer of the others. */
+  emergency?: boolean;
+}[] = [
+  { href: "/companion", label: "AI Companion", icon: MessageSquare },
+  { href: "/agen", label: "Agen", icon: Bot },
+  { href: "/belajar", label: "Belajar", icon: GraduationCap },
+  { href: "/simulasi", label: "Simulasi", icon: Swords },
+  { href: "/komunitas", label: "Komunitas", icon: UsersRound },
+];
+
+function RailItem({
+  href,
+  label,
+  icon: Icon,
+  active,
+  emergency = false,
+  iconsOnly = false,
+}: {
+  href: string;
+  label: string;
+  icon: LucideIcon;
+  active: boolean;
+  emergency?: boolean;
+  iconsOnly?: boolean;
+}) {
+  return (
+    <Link
+      href={href}
+      data-pressable
+      aria-label={label}
+      title={label}
+      aria-current={active ? "page" : undefined}
+      className={cn(
+        "relative flex min-w-0 items-center rounded-xl",
+        !emergency && "sidebar-nav-3d",
+        iconsOnly ? "size-10 justify-center" : "gap-2.5 px-3 py-2",
+        emergency
+          ? active
+            ? "bg-danger text-bg"
+            : "text-danger transition-colors hover:bg-danger/10"
+          : active
+            ? "sidebar-nav-3d--active font-bold"
+            : "text-ink-soft",
+      )}
+    >
+      <Icon
+        aria-hidden
+        strokeWidth={1.8}
+        fill={active ? "currentColor" : "none"}
+        className="size-4 shrink-0"
+      />
+      <span
+        className={cn(
+          "truncate text-[12.5px]",
+          active ? "font-bold" : "font-semibold",
+          iconsOnly && "sr-only",
+        )}
+      >
+        {label}
+      </span>
+    </Link>
+  );
+}
+
+export function NavRail({
+  className,
+  iconsOnly = false,
+}: {
+  className?: string;
+  iconsOnly?: boolean;
+}) {
+  // `usePathname()` is null outside a mounted router (and in tests); without a
+  // fallback the `.startsWith` below throws and takes the whole shell with it.
+  const pathname = usePathname() ?? "";
+  const isActive = (href: string) =>
+    pathname === href || pathname.startsWith(`${href}/`);
+
+  return (
+    <nav
+      aria-label="Navigasi utama"
+      className={cn(
+        "flex flex-col gap-0.5",
+        iconsOnly && "items-center",
+        className,
+      )}
+    >
+      {DESTINATIONS.map((item) => (
+        <Fragment key={item.href}>
+          {item.emergency ? (
+            <div
+              aria-hidden
+              className={cn(
+                "my-1 border-t border-txt/[0.06]",
+                iconsOnly ? "w-8" : "",
+              )}
+            />
+          ) : null}
+          <RailItem
+            {...item}
+            active={isActive(item.href)}
+            iconsOnly={iconsOnly}
+          />
+        </Fragment>
+      ))}
+    </nav>
+  );
+}

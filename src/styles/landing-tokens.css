@@ -1,0 +1,726 @@
+/*
+  Landing surface — the editorial system, scoped to `.landing`.
+
+  This is a deliberate departure from the AppNext product tokens: the landing
+  page keeps its own paper/cream/black palettes while the product surfaces stay
+  neutral. Nothing here is applied outside `.landing` except the colour tokens,
+  which are namespaced by their own names.
+*/
+
+@theme {
+  --color-espresso-950: #1c0b04;
+  --color-espresso-900: #2f1307;
+  --color-espresso-800: #491e0b;
+  --color-espresso-700: #5c2810;
+  --color-espresso-600: #783819;
+
+  --color-amberwarm-500: #b37436;
+  --color-amberwarm-400: #cfa968;
+  --color-amberwarm-300: #e5c88e;
+  --color-amberwarm-200: #f3e3be;
+  --color-amberwarm-100: #f9f3e5;
+  --color-amberwarm-50: #fcfaf5;
+
+  --color-sand-50: #fcf8f0;
+  --color-sand-100: #f8f4ec;
+  --color-sand-150: #f8f3e8;
+  --color-sand-200: #f7f2e7;
+  --color-sand-250: #faf5eb;
+  --color-sand-300: #f5efe2;
+  --color-sand-350: #faf6ee;
+  --color-sand-400: #fcf5e5;
+  --color-sand-500: #b8a99a;
+
+  /* Powder layer rhythm: fixed section backgrounds for the merged landing. */
+  --color-cream: #f7f1e8;
+  --color-paper: #eff3f6;
+  --color-powder: #0f0f0f;
+
+  --color-moss-900: #293529;
+
+  --color-flame-300: #ffb066;
+  --color-flame-400: #ff9a3d;
+  --color-flame-500: #ff7a00;
+  --color-flame-600: #e06a00;
+
+  --color-obsidian-800: #262626;
+  --color-obsidian-900: #1c1c1c;
+  --color-obsidian-950: #0f0f0f;
+
+  /*
+    Uiverse layered-dark button (adamgiebl). Kept as its own charcoal ramp,
+    separate from the obsidian surface tokens, so tuning the button never
+    shifts the rest of the dark UI.
+  */
+  --color-charcoal-50: #dadada;
+  --color-charcoal-100: #4b4b4b;
+  --color-charcoal-200: #383838;
+  --color-charcoal-300: #333333;
+  --color-charcoal-400: #303030;
+  --color-charcoal-500: #292929;
+  --color-charcoal-600: #242424;
+  --color-charcoal-700: #1d1d1d;
+  --color-charcoal-800: #1a1919;
+  --color-charcoal-900: #111111;
+  --color-charcoal-950: #0f0f0f;
+
+  /*
+    The 2px ring is the button's outline. The snippet's gradient ring fades to
+    near-black at the sides, which reads as no outline at all; this dedicated
+    ring token keeps it a visible dark grey all the way around.
+  */
+  --color-charcoal-ring: #4f4f4f;
+
+  --color-ink-body: #57534e;
+  --color-ink-soft: #78716c;
+  --color-ink-faint: #a8a29e;
+  --color-hairline: #e7e5e4;
+  --color-hairline-strong: #d6d3d1;
+
+  --font-landing-display:
+    var(--font-jakarta), "Plus Jakarta Sans", "Inter", ui-sans-serif, sans-serif;
+  --font-landing-body: var(--font-sans), "Inter", ui-sans-serif, sans-serif;
+}
+
+@theme inline {
+  /* Landing theme roles. Every light-surface marketing block reads these, so
+     changing `.landing[data-theme]` recolors the whole page at once. */
+  --color-ls-surface: var(--ls-surface);
+  --color-ls-surface-alt: var(--ls-surface-alt);
+  --color-ls-card: var(--ls-card);
+  --color-ls-card-alt: var(--ls-card-alt);
+  --color-ls-ink: var(--ls-ink);
+  --color-ls-ink-2: var(--ls-ink-2);
+  --color-ls-ink-3: var(--ls-ink-3);
+  --color-ls-line: var(--ls-line);
+  --color-ls-line-strong: var(--ls-line-strong);
+  --color-ls-accent: var(--ls-accent);
+  --color-ls-accent-strong: var(--ls-accent-strong);
+  --color-ls-accent-soft: var(--ls-accent-soft);
+  --color-ls-accent-ink: var(--ls-accent-ink);
+  --color-ls-accent-text: var(--ls-accent-text);
+  --color-ls-solid: var(--ls-solid);
+  --color-ls-solid-hover: var(--ls-solid-hover);
+  --color-ls-solid-ink: var(--ls-solid-ink);
+  --color-ls-solid-line: var(--ls-solid-line);
+  --color-ls-dark: var(--ls-dark);
+  --color-ls-dark-panel: var(--ls-dark-panel);
+  --color-ls-on-dark: var(--ls-on-dark);
+  --color-ls-on-dark-dim: var(--ls-on-dark-dim);
+}
+
+@layer components {
+  .landing {
+    --font-landing-display:
+      var(--font-jakarta), "Plus Jakarta Sans", ui-sans-serif, sans-serif;
+
+    /*
+      Cream is the default light palette: warm paper surfaces with the amber
+      sky. Paper remains the cooler, whiter opt-in on the slider.
+    */
+    --ls-surface: #f7f1e8;
+    --ls-surface-alt: #f1ebe1;
+    --ls-card: #fffdf9;
+    --ls-card-alt: #f5eee3;
+    --ls-ink: #241c17;
+    --ls-ink-2: #5f554c;
+    --ls-ink-3: #8c8177;
+    --ls-line: rgb(36 28 23 / 0.12);
+    --ls-line-strong: rgb(36 28 23 / 0.2);
+    --ls-accent: #efe1c8;
+    --ls-accent-strong: #e4d3b4;
+    --ls-accent-soft: #faf5ec;
+    --ls-accent-ink: #241c17;
+    --ls-accent-text: #8a5a2a;
+    --ls-solid: #241c17;
+    --ls-solid-hover: #3a2e26;
+    --ls-solid-ink: #fffdf9;
+    --ls-solid-line: color-mix(in srgb, var(--ls-solid-ink) 40%, transparent);
+    --ls-dark: #211a15;
+    --ls-dark-panel: #2e251e;
+    --ls-on-dark: #fffaf2;
+    --ls-on-dark-dim: #ead9c2;
+
+    background-color: var(--ls-surface);
+    color: var(--ls-ink);
+    font-family: var(--font-landing-body);
+    -webkit-font-smoothing: antialiased;
+    -webkit-text-size-adjust: 100%;
+    color-scheme: light;
+  }
+
+  .landing[data-theme="paper"] {
+    --ls-surface: #ffffff;
+    --ls-surface-alt: #eff3f6;
+    --ls-card: #ffffff;
+    --ls-card-alt: #f7fafc;
+    --ls-ink: #1b2228;
+    --ls-ink-2: #4b575f;
+    --ls-ink-3: #77848c;
+    --ls-line: rgb(27 34 40 / 0.12);
+    --ls-line-strong: rgb(27 34 40 / 0.22);
+    --ls-accent: #d8e6ee;
+    --ls-accent-strong: #c4d9e4;
+    --ls-accent-soft: #f3f8fb;
+    --ls-accent-ink: #1b2228;
+    --ls-accent-text: #9a5a22;
+    --ls-solid: #1b2228;
+    --ls-solid-hover: #2c363e;
+    --ls-solid-ink: #ffffff;
+    --ls-solid-line: color-mix(in srgb, var(--ls-solid-ink) 40%, transparent);
+    --ls-dark: #161d22;
+    --ls-dark-panel: #232c33;
+    --ls-on-dark: #f4f8fa;
+    --ls-on-dark-dim: #b9c6cd;
+  }
+
+  .landing[data-theme="black"] {
+    --ls-surface: #0f0f0f;
+    --ls-surface-alt: #141414;
+    --ls-card: #191919;
+    --ls-card-alt: #202020;
+    --ls-ink: #f7f3ee;
+    --ls-ink-2: #c9c3bc;
+    --ls-ink-3: #8f8880;
+    --ls-line: rgb(255 255 255 / 0.12);
+    --ls-line-strong: rgb(255 255 255 / 0.22);
+    --ls-accent: #ff9a3d;
+    --ls-accent-strong: #ffb066;
+    --ls-accent-soft: rgb(255 154 61 / 0.16);
+    --ls-accent-ink: #1a0d04;
+    --ls-accent-text: #ffb066;
+    --ls-solid: #f7f3ee;
+    --ls-solid-hover: #ffffff;
+    --ls-solid-ink: #121212;
+    --ls-solid-line: color-mix(in srgb, var(--ls-solid-ink) 40%, transparent);
+    --ls-dark: #080808;
+    --ls-dark-panel: #141414;
+    --ls-on-dark: #fff7ee;
+    --ls-on-dark-dim: #cfc7bd;
+
+    color-scheme: dark;
+  }
+
+  /*
+    Paint the document canvas with the active landing ground. The `.landing`
+    div covers the viewport, but a browser-level bounce reveals the canvas
+    behind it; without this that gap is the default white. Keep in sync with
+    `--ls-surface` per theme above.
+  */
+  html:has(.landing) {
+    background-color: #f7f1e8;
+  }
+
+  html:has(.landing[data-theme="paper"]) {
+    background-color: #ffffff;
+  }
+
+  html:has(.landing[data-theme="black"]) {
+    background-color: #0f0f0f;
+  }
+
+  /*
+    Marketing print of the companion (`CompanionPreview`). The live app is
+    light-only, so the print keeps the app's class names but re-points the
+    `--lumina-*` chrome at the active landing palette. Without this the
+    screenshot stays a white island on paper and black. The real app subtree
+    is untouched.
+  */
+  .landing .lc-preview {
+    /*
+      The hero demo is the live Companion, so it carries the live workspace
+      palette value for value (`[data-workspace]` in appnext-tokens.css): warm
+      paper ground, peach field, flame accent. Mapping it to the landing
+      palette instead made the same component read grey on cream.
+    */
+    --lumina-bg: #fff9f5;
+    --lumina-panel: #fff9f5;
+    --lumina-panel-2: #f8ece4;
+    --lumina-line: #f3e5dc;
+    --lumina-field: #f8ece4;
+    --lumina-txt: #231e1b;
+    --lumina-dim: #7a6f68;
+    --lumina-ink: #231e1b;
+    --lumina-ink-hover: #3a2f28;
+    --lumina-ink-soft: #4a433e;
+    --lumina-ink-mute: #6c635d;
+    --lumina-ink-faint: #857971;
+    --lumina-ink-line: color-mix(in oklab, var(--lumina-txt) 12%, transparent);
+    --lumina-chip: #fde6d8;
+    --lumina-chip-hover: #fbd9c6;
+    --lumina-edge: #f3e5dc;
+    --lumina-edge-soft: #f3e5dc;
+    --lumina-hairline: #efe3da;
+    --lumina-hairline-strong: #e6d4c8;
+    --lumina-brand: #f05a1a;
+    --lumina-brand-strong: #e85515;
+    --lumina-brand-soft: #fde6d8;
+    --lumina-brand-soft-2: #fce8dc;
+    --lumina-brand-tint: #fdece2;
+    --lumina-brand-line: #f6cfb8;
+    --lumina-brand-glow: #f97316;
+    --lumina-brand-ink: #c2410c;
+    --lumina-brand-ink-soft: #9a3412;
+    --lumina-brand-chip: #fde6d8;
+    --lumina-brand-chip-ink: #ea580c;
+    --lumina-brand-edge: #f6cfb8;
+    --lumina-brand-edge-soft: #fdece2;
+
+    /*
+      `[data-workspace]` in appnext-tokens.css paints this peach field on the
+      live companion. Copied here value for value so the hero window sits on
+      the same ground instead of the landing section showing through it.
+    */
+    background-color: var(--lumina-bg);
+    /*
+      The live app window has no corner of its own: it fills the workspace.
+      In the hero it sits inside the 24px glass rim, so its square corners cut
+      the cream field and the peach gradient into a hard edge inside a rounded
+      frame. Give the window its own radius plus a hairline so the cream reads
+      as a rounded panel, concentric with the rim.
+    */
+    border-radius: 22px;
+    outline: 1px solid var(--lumina-hairline);
+    outline-offset: -1px;
+    background-image:
+      radial-gradient(
+        circle at 34% 6%,
+        color-mix(in oklab, #fff3ec 92%, transparent) 0%,
+        transparent 58%
+      ),
+      radial-gradient(
+        circle at 100% 0%,
+        color-mix(in oklab, #f6ad85 34%, transparent) 0%,
+        transparent 42%
+      ),
+      linear-gradient(165deg, #fdf1e8 0%, #fce5d7 60%, #fad9c6 100%);
+  }
+
+  /*
+    The orb PNG is opaque on a near-white ground. Fade that ground out so the
+    orb can sit on the dark preview; on light cards the mask edge is invisible.
+    Centre and radius match the orb's bounding box inside the asset.
+  */
+  .landing .lc-preview .lc-orb {
+    -webkit-mask-image: radial-gradient(
+      ellipse 40px 38px at 49px 53px,
+      #000 95%,
+      transparent 100%
+    );
+    mask-image: radial-gradient(
+      ellipse 40px 38px at 49px 53px,
+      #000 95%,
+      transparent 100%
+    );
+  }
+
+  /*
+    Orange chroma has to lift off a dark ground: the light-theme brand inks
+    (#9a4a08 / #d97706) sit around 2:1 on #191919, so the black theme uses the
+    landing accent text ramp instead. The composer tint is rebuilt from the
+    surface rather than reusing the light peach stop.
+  */
+  .landing[data-theme="black"] .lc-preview {
+    /* The warm workspace palette above is light-only; black is the one landing
+       theme whose hero preview still needs a dark ground. */
+    --lumina-danger: #f87171;
+    --lumina-bg: var(--ls-surface-alt);
+    --lumina-panel: var(--ls-card);
+    --lumina-panel-2: var(--ls-card-alt);
+    --lumina-line: var(--ls-line);
+    --lumina-field: var(--ls-card-alt);
+    --lumina-txt: var(--ls-ink);
+    --lumina-dim: var(--ls-ink-2);
+    --lumina-ink: var(--ls-solid);
+    --lumina-ink-hover: var(--ls-solid-hover);
+    --lumina-ink-soft: var(--ls-ink-2);
+    --lumina-ink-mute: var(--ls-ink-3);
+    --lumina-ink-faint: var(--ls-ink-3);
+    --lumina-chip: var(--ls-card-alt);
+    --lumina-edge: var(--ls-line);
+    --lumina-edge-soft: var(--ls-line);
+    --lumina-hairline: var(--ls-line);
+    --lumina-hairline-strong: var(--ls-line-strong);
+    --lumina-brand-soft: var(--ls-accent-soft);
+    --lumina-brand-tint: color-mix(
+      in srgb,
+      var(--ls-accent) 8%,
+      var(--ls-card)
+    );
+    --lumina-brand-line: color-mix(in srgb, var(--ls-accent) 28%, transparent);
+    --lumina-brand-ink: var(--ls-accent-text);
+    --lumina-brand-ink-soft: var(--ls-accent-text);
+    --lumina-brand-glow: var(--ls-accent);
+    --lumina-brand-strong: var(--ls-accent-strong);
+    --lumina-brand-soft-2: color-mix(
+      in srgb,
+      var(--ls-accent) 16%,
+      var(--ls-card)
+    );
+    --lumina-brand-chip: var(--ls-card-alt);
+    --lumina-brand-chip-ink: var(--ls-accent-text);
+    --lumina-brand-edge-soft: color-mix(
+      in srgb,
+      var(--ls-accent) 22%,
+      transparent
+    );
+    --lumina-nav-active-from: color-mix(
+      in srgb,
+      var(--ls-accent) 24%,
+      var(--ls-card)
+    );
+    --lumina-nav-active-to: color-mix(
+      in srgb,
+      var(--ls-accent) 10%,
+      var(--ls-card)
+    );
+    --lumina-nav-active-ink: var(--ls-accent-text);
+    --lumina-nav-active-icon: var(--ls-accent);
+    --lumina-nav-active-glow: rgb(255 255 255 / 0.05);
+    --lumina-agent-qris-soft: color-mix(
+      in srgb,
+      var(--lumina-danger) 16%,
+      var(--ls-card-alt)
+    );
+
+    /*
+      The base rule paints a warm paper gradient. Leaving it in place left a
+      cream island inside the dark window while the sidebar and ledger turned
+      dark. Rebuild the same three-stop field from the black palette.
+    */
+    background-image:
+      radial-gradient(
+        circle at 34% 6%,
+        color-mix(in oklab, var(--ls-accent) 8%, transparent) 0%,
+        transparent 58%
+      ),
+      radial-gradient(
+        circle at 100% 0%,
+        color-mix(in oklab, var(--ls-accent) 14%, transparent) 0%,
+        transparent 42%
+      ),
+      linear-gradient(
+        165deg,
+        var(--ls-surface-alt) 0%,
+        var(--ls-surface) 60%,
+        var(--ls-surface-alt) 100%
+      );
+  }
+
+  .landing :is(h1, h2, h3, h4),
+  .landing .font-display {
+    color: inherit;
+    font-family: var(--font-landing-display);
+    letter-spacing: -0.025em;
+  }
+
+  .landing :focus-visible {
+    outline: 2px solid var(--ls-ink);
+    outline-offset: 2px;
+  }
+
+  .hero-bg {
+    background-color: #491e0b;
+    background-image:
+      linear-gradient(
+        90deg,
+        rgba(64, 25, 8, 0.96) 0%,
+        rgba(78, 33, 12, 0.88) 38%,
+        rgba(120, 62, 22, 0.3) 68%,
+        rgba(180, 112, 48, 0.15) 100%
+      ),
+      url("/images/hero-mascot.png");
+    background-size: cover;
+    background-position: center right;
+  }
+
+  @media (max-width: 767px) {
+    .hero-bg {
+      background-image:
+        linear-gradient(
+          180deg,
+          rgba(45, 19, 6, 0.62) 0%,
+          rgba(52, 22, 8, 0.3) 34%,
+          rgba(64, 25, 8, 0.9) 64%,
+          #491e0b 86%
+        ),
+        linear-gradient(
+          90deg,
+          rgba(64, 25, 8, 0.92) 0%,
+          rgba(78, 33, 12, 0.6) 62%,
+          rgba(120, 62, 22, 0.28) 100%
+        ),
+        url("/images/hero-mascot.png");
+      background-size:
+        100% 100%,
+        100% 100%,
+        auto 560px;
+      background-position:
+        center,
+        center,
+        70% -16px;
+      background-repeat: no-repeat;
+    }
+  }
+
+  .glass-pill {
+    background: rgba(255, 248, 238, 0.12);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 245, 230, 0.22);
+  }
+
+  .glass-card {
+    background: rgba(92, 53, 28, 0.48);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 238, 215, 0.22);
+  }
+
+  /*
+    Glassmorphism navbar. The blur lives on one always-on layer so it never
+    interpolates (blur->none is not animatable and was the source of the
+    jittery look); only the two tints crossfade on top of it.
+  */
+  .nav-glass {
+    -webkit-backdrop-filter: blur(22px) saturate(180%);
+    backdrop-filter: blur(22px) saturate(180%);
+    background: linear-gradient(
+      180deg,
+      rgba(255, 248, 238, 0.2) 0%,
+      rgba(255, 248, 238, 0.07) 100%
+    );
+    border: 1px solid rgba(255, 245, 230, 0.24);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.3),
+      0 10px 30px -18px rgba(28, 11, 4, 0.55);
+  }
+
+  .nav-glass-light {
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--ls-card) 88%, transparent) 0%,
+      color-mix(in srgb, var(--ls-surface) 78%, transparent) 100%
+    );
+    box-shadow:
+      inset 0 0 0 1px var(--ls-line-strong),
+      inset 0 1px 0 color-mix(in srgb, var(--ls-card) 98%, transparent),
+      0 12px 32px -12px rgb(0 0 0 / 0.24),
+      0 2px 8px -2px rgb(0 0 0 / 0.1);
+  }
+
+  .transformation-bg {
+    background:
+      radial-gradient(
+        circle at 50% 52%,
+        rgba(218, 156, 86, 0.42) 0%,
+        rgba(112, 54, 20, 0.65) 36%,
+        rgba(62, 24, 8, 0.98) 78%
+      ),
+      linear-gradient(
+        90deg,
+        #3d1707 0%,
+        #59250e 49.8%,
+        #7a3b18 50.2%,
+        #421a08 100%
+      );
+  }
+
+  .cta-dark-bg {
+    background:
+      radial-gradient(
+        circle at 58% 35%,
+        rgba(122, 66, 32, 0.48) 0%,
+        rgba(24, 10, 4, 0.94) 65%
+      ),
+      linear-gradient(180deg, #1b0a04 0%, #2b1106 100%);
+  }
+
+  .footer-gradient {
+    background:
+      radial-gradient(
+        circle at 55% 95%,
+        rgba(232, 179, 108, 0.65) 0%,
+        rgba(158, 92, 39, 0.55) 38%,
+        rgba(77, 32, 12, 0.98) 78%
+      ),
+      linear-gradient(180deg, #4b1f0b 0%, #6b3114 60%, #b87b3c 100%);
+  }
+
+  .contact-bg-card {
+    background-image: url("/images/contact-frame.jpg");
+    background-size: cover;
+    background-position: center;
+  }
+
+  .wordmark-gradient {
+    background: linear-gradient(
+      180deg,
+      rgba(255, 248, 237, 0.95) 0%,
+      rgba(235, 198, 145, 0.65) 60%,
+      rgba(186, 126, 64, 0.25) 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .bird-float {
+    animation: bird-hover 4.2s ease-in-out infinite;
+    transform-origin: 50% 60%;
+  }
+
+  #section-home,
+  #section-about,
+  #section-programs,
+  #section-steps,
+  #section-transformation,
+  #section-pricing,
+  #section-contact,
+  #section-faq {
+    scroll-margin-top: 6.5rem;
+  }
+
+  /*
+    Dark islands keep their depth but drop the espresso cast when the page is
+    in the neutral black theme, so the whole landing reads as one palette.
+  */
+  .landing[data-theme="black"] .hero-bg {
+    background-color: #0a0a0a;
+    background-image:
+      linear-gradient(
+        90deg,
+        rgb(8 8 8 / 0.97) 0%,
+        rgb(14 14 14 / 0.9) 38%,
+        rgb(24 24 24 / 0.58) 68%,
+        rgb(40 40 40 / 0.32) 100%
+      ),
+      url("/images/hero-mascot.png");
+    background-size: cover;
+    background-position: center right;
+  }
+
+  .landing[data-theme="black"] .transformation-bg {
+    background:
+      radial-gradient(
+        circle at 50% 52%,
+        rgb(255 154 61 / 0.2) 0%,
+        rgb(30 30 30 / 0.72) 36%,
+        rgb(5 5 5 / 0.98) 78%
+      ),
+      linear-gradient(
+        90deg,
+        #0a0a0a 0%,
+        #131313 49.8%,
+        #1b1b1b 50.2%,
+        #090909 100%
+      );
+  }
+
+  .landing[data-theme="black"] .cta-dark-bg {
+    background: #050505;
+  }
+
+  .contact-band {
+    background-color: var(--color-espresso-800);
+  }
+
+  .landing[data-theme="black"] .contact-band {
+    background-color: #121212;
+  }
+
+  .landing[data-theme="black"] .footer-gradient {
+    background:
+      radial-gradient(
+        circle at 55% 95%,
+        rgb(255 154 61 / 0.42) 0%,
+        rgb(94 56 24 / 0.5) 38%,
+        rgb(10 10 10 / 0.98) 78%
+      ),
+      linear-gradient(180deg, #0d0d0d 0%, #151515 60%, #2b1b0e 100%);
+  }
+
+  @media (max-width: 767px) {
+    .landing[data-theme="black"] .hero-bg {
+      background-image:
+        linear-gradient(
+          180deg,
+          rgb(8 8 8 / 0.72) 0%,
+          rgb(12 12 12 / 0.4) 34%,
+          rgb(10 10 10 / 0.92) 64%,
+          #080808 86%
+        ),
+        linear-gradient(
+          90deg,
+          rgb(6 6 6 / 0.94) 0%,
+          rgb(14 14 14 / 0.66) 62%,
+          rgb(28 28 28 / 0.34) 100%
+        ),
+        url("/images/hero-mascot.png");
+      background-size:
+        100% 100%,
+        100% 100%,
+        auto 560px;
+      background-position:
+        center,
+        center,
+        70% -16px;
+      background-repeat: no-repeat;
+    }
+  }
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes drawer-in {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes bird-hover {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(-2.5px) rotate(2deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bird-float {
+    animation: none;
+  }
+}

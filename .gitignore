@@ -1,0 +1,66 @@
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# testing
+/coverage
+
+# next.js
+/.next/
+/out/
+
+# production
+/build
+
+# misc
+.DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# env files (can opt-in for committing if needed)
+.env*
+# The template is documentation, not a secret. Without this line `.env*`
+# swallows it, and a fresh clone has no record of which variables exist.
+!.env.example
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+# Playwright MCP artifacts (browser logs, not project code)
+.playwright-mcp/
+
+# Review screenshots from verification runs, never shipped
+/.opencode/
+/ref-*.png
+/sim-*.png
+
+# Review screenshots at the repo root; keep git status readable
+/*.png
+/*.jpg
+/.opencode/*.yml
+
+# Local screenshots and verify logs used during review, never shipped
+/.cache/
+
+# Persistent authentication database (contains personal data).
+/data/*.sqlite*
+
+# career-ops scan data root (runtime user data)
+/.scan-data/

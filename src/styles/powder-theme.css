@@ -1,0 +1,749 @@
+/*
+  Powder palette maps.
+
+  Sections no longer carry a fixed palette. A wrapper picks a *surface*
+  (`pw-surface` or `pw-on-dark`) and optionally `pw-tint`; the actual colours
+  come from the active landing theme (`--ls-*` on `.landing[data-theme]`), so
+  every Powder block recolors together with the Lumina blocks.
+*/
+
+.pw-theme {
+  background-color: var(--pw-bg);
+}
+
+/* Light surface: follows paper / cream / black. */
+.pw-surface {
+  --pw-bg: var(--ls-surface);
+  --token-ef8ecd6d-5204-4f29-b3b7-2d4dc011513a: var(--ls-surface);
+  --token-090acfc6-f7ee-4bf4-9b69-0b15cf2cb187: var(--ls-ink);
+  --token-c6de8ea4-3684-4c2f-917e-fc3d1879d6b0: color-mix(
+    in srgb,
+    var(--ls-ink) 68%,
+    transparent
+  );
+  --token-9a0a5818-786e-4389-a1ff-e52b77b8236e: var(--ls-card);
+  --token-feab5ab7-d914-42dd-ad2d-73b5c8596806: var(--ls-card);
+  --token-27bd6520-c1b1-4e4d-94a8-4d38b552143d: var(--ls-card-alt);
+  --token-aecd04de-bd30-4743-90e2-2b56d3d58e1b: var(--ls-line);
+  --token-e3ce13ec-ba16-45a8-a084-ab9af1d723e8: var(--ls-line-strong);
+  --token-259d8c78-fccd-4e6b-bbb0-32a9dcab750e: var(--ls-card);
+  --token-47679c26-af3f-4cd0-91b2-530be918763e: transparent;
+  --token-792af9ed-53d8-45b2-94fd-014e7edc8f44: var(--ls-ink);
+  /*
+    Input wells and icon discs: a tinted pass so they read on a light card.
+    (The clone's white 60% only worked over its dark card.)
+  */
+  --token-3fab9d78-ec3a-44ec-ad62-b2eca6daf4a5: color-mix(
+    in srgb,
+    var(--ls-surface-alt) 85%,
+    transparent
+  );
+  --token-33ef294f-bf95-4931-af4a-e98d2138d080: var(--ls-ink-3);
+  --token-fa5efa90-02ea-4140-be93-9c156158d5ba: var(--ls-surface-alt);
+  --token-3890c723-b81b-4cd9-8ee4-78ba3e4a048f: var(--ls-surface-alt);
+  --token-030445e0-66b1-4cf5-86f5-06201f409f19: var(--ls-card-alt);
+  --token-d22f0868-8c79-43bb-98c5-f93163ec74ff: var(--ls-surface-alt);
+  --token-6a452ef3-b274-4837-a15c-2ae68577eccf: color-mix(
+    in srgb,
+    var(--ls-ink) 22%,
+    var(--ls-surface)
+  );
+  --token-dedd8b7f-b7f1-475e-b235-b10db7e547da: color-mix(
+    in srgb,
+    var(--ls-accent) 52%,
+    var(--ls-card)
+  );
+  --token-666d339b-7d60-4b7a-abe3-01853a672031: #177275;
+  --token-1ec80be1-93dc-4b5e-a38f-5b1f087c77a5: transparent;
+  --pw-line: var(--ls-line);
+  --pw-card: var(--ls-card);
+  --pw-link: var(--ls-accent-text);
+  --pw-nav-bg: var(--ls-surface);
+  --pw-nav-line: var(--ls-line);
+  color-scheme: light;
+}
+
+/* Alternating rhythm: same palette, one step deeper. */
+.pw-surface.pw-tint {
+  --pw-bg: var(--ls-surface-alt);
+  --token-ef8ecd6d-5204-4f29-b3b7-2d4dc011513a: var(--ls-surface-alt);
+}
+
+.landing[data-theme="black"] .pw-surface {
+  /* Input wells and icon discs sit on a dark card, not on photography. */
+  --token-3fab9d78-ec3a-44ec-ad62-b2eca6daf4a5: rgb(255 255 255 / 0.07);
+  color-scheme: dark;
+}
+
+/*
+  The hero sky is the one hardcoded Framer gradient left in the Powder layer.
+  Recolor it per theme so the hero follows the slider like every other block;
+  the grass-hill PNGs stay as transparent overlays.
+*/
+.framer-site.pw-surface .framer-oJiFP .framer-1ed9fxm {
+  background: radial-gradient(
+    200% 83% at 50% 0,
+    #ffffff 0%,
+    #eff3f6 42%,
+    #d7e4ea 100%
+  );
+}
+
+.landing[data-theme="cream"]
+  .framer-site.pw-surface
+  .framer-oJiFP
+  .framer-1ed9fxm {
+  background: radial-gradient(
+    200% 83% at 50% 0,
+    #fffdf9 0%,
+    #f1e8da 42%,
+    #d8c4ae 100%
+  );
+}
+
+.landing[data-theme="black"]
+  .framer-site.pw-surface
+  .framer-oJiFP
+  .framer-1ed9fxm {
+  background: radial-gradient(
+    200% 83% at 50% 0,
+    #0a0a0a 0%,
+    #161616 42%,
+    #2a2a2a 100%
+  );
+}
+
+/*
+  Hero cards and the media ring. Their shadows are mixed from the active
+  theme ink, so they stay soft on paper/cream and read as raised edges on
+  black instead of disappearing into the surface.
+*/
+.framer-site .framer-oJiFP .framer-jirneu {
+  padding: 8px;
+}
+
+/*
+  The hero keeps the glass rim: a 24px pad leaves 16px visible around the
+  panel's -m-2, and the 36px outer radius stays concentric with the panel's
+  20px at that inset. The landscape and the peach band in front of the panel's
+  lower lip are the published site's own layering (see `framer-13cc0rb`).
+
+  The rim is frosted glass again, but the blur is scoped to four thin bands on
+  the padding ring. A backdrop-filter on the whole panel backdrops a 1392×1044
+  area and the animated demo inside it repaints every frame, so the browser
+  re-runs the blur pass per frame: measured 25–35 ms frames at 1907×1032
+  (~39 fps). Masking a full-size pseudo does not shrink the blur region, so it
+  measured the same. Four 24px bands cover only the rim and reach the baseline
+  16.7 ms (60 fps) while looking identical over the hero's sky.
+*/
+.framer-site .framer-oJiFP .framer-dqdt72 {
+  padding: 24px;
+  border-top-left-radius: 36px;
+  border-top-right-radius: 36px;
+  background-color: color-mix(in srgb, var(--ls-card) 58%, transparent);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow:
+    0 2px 8px color-mix(in srgb, var(--ls-ink) 7%, transparent),
+    0 28px 72px -26px color-mix(in srgb, var(--ls-ink) 26%, transparent);
+}
+
+/*
+  The frosted bands. They sit on the 24px padding ring, outside the demo's
+  content box, so the animated demo is never part of the blurred backdrop. The
+  panel's own 58% tint keeps the rounded corners behind the demo from showing
+  bare sky.
+*/
+.pw-rim-band {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  -webkit-backdrop-filter: blur(56px) saturate(160%);
+  backdrop-filter: blur(56px) saturate(160%);
+}
+
+.pw-rim-top {
+  inset: 0 0 auto;
+  height: 24px;
+}
+
+.pw-rim-bottom {
+  inset: auto 0 0;
+  height: 24px;
+}
+
+.pw-rim-left {
+  inset: 24px auto 24px 0;
+  width: 24px;
+}
+
+.pw-rim-right {
+  inset: 24px 0 24px auto;
+  width: 24px;
+}
+
+.framer-site .framer-oJiFP .framer-i9bx2u {
+  filter: drop-shadow(
+      0 2px 8px color-mix(in srgb, var(--ls-ink) 7%, transparent)
+    )
+    drop-shadow(0 20px 48px color-mix(in srgb, var(--ls-ink) 24%, transparent));
+}
+
+/*
+  Scroll-linked hero parallax. The ratios are the published site's own
+  (0.31 / 0.17 / 0.20 of scrollY); the runtime writes --pw-parallax and the
+  translate longhand composes with the appear animation's transform.
+*/
+.framer-site .framer-oJiFP .framer-u991jm,
+.framer-site .framer-oJiFP .framer-f7ktf5,
+.framer-site .framer-oJiFP .framer-dqdt72 {
+  translate: 0 var(--pw-parallax, 0px);
+}
+
+/*
+  Brand lockup swap. The marketing header renders the colour wordmark and the
+  cream one; only the one that matches the active landing theme is shown.
+*/
+.brand-logo-on-dark {
+  display: none;
+}
+
+.landing[data-theme="black"] .brand-logo-color {
+  display: none;
+}
+
+.landing[data-theme="black"] .brand-logo-on-dark {
+  display: block;
+}
+
+/*
+  Full-width hero. Framer caps the content column at 1080px and the chat card
+  at 960px (720px on tablet); Lumina runs both to the section's 24px gutters.
+*/
+.framer-site .framer-oJiFP .framer-x2ps8j .framer-1i5w2fk,
+.framer-site .framer-oJiFP .framer-x2ps8j .framer-dqdt72 {
+  max-width: none;
+}
+
+/*
+  The hero demo keeps the live site's app-window frame: full column width, the
+  published 4:3 ratio and 24px glass rim. At 1907×1032 that is 1552×1164, the
+  same panel the production landing page ships, so the window sits between the
+  earlier compact preview and the full poster instead of shrinking to a
+  floating card.
+*/
+.framer-site .framer-oJiFP .framer-x2ps8j .framer-dqdt72 {
+  aspect-ratio: 4 / 3;
+  max-width: none;
+  height: auto;
+  max-height: none;
+  /*
+    The panel is a flex item in the hero column, so its automatic minimum size
+    is its content's min-content height. The routing graph is taller than the
+    4:3 window, and that intrinsic height was winning over the ratio, growing
+    the panel to 1704px. Zero the minimum and clip so the ratio is authoritative.
+  */
+  min-height: 0;
+  overflow: hidden;
+  margin-top: 0;
+  /* One 24px rim on every side, so the glass reads even, not top-heavy. */
+  padding: 24px;
+  border-radius: 36px;
+  gap: 0;
+  /*
+    No z-index. The published section paints the grass foreground
+    (`framer-13cc0rb`) over the panel's bottom lip, and the panel has to stay
+    below it: raising the window here would hide that landscape and the
+    landmark it gives the hero.
+  */
+}
+
+/*
+  Content padding stops at the panel. The published section ends there too, so
+  the foreground hills sit right under the window's lower lip instead of at the
+  bottom of a 210px gap.
+*/
+.framer-site .framer-oJiFP .framer-x2ps8j .framer-1i5w2fk {
+  gap: clamp(40px, 5vw, 64px);
+  padding: 112px 0 0;
+}
+
+/* Short laptop screens: lift the demo so more of the window clears the fold. */
+@media (min-width: 1024px) and (max-height: 820px) {
+  .framer-site .framer-oJiFP .framer-x2ps8j .framer-1i5w2fk {
+    padding-top: 88px;
+  }
+}
+
+/*
+  Tablet and phone: a viewport-sized window instead of the published 4:3 one.
+  At 380px wide that ratio is only ~250px tall, so the demo's header eats most
+  of the box and the empty state shrinks behind the mask just to show the
+  mascot; on a 768px tablet the pinned hills cover the composer. A portrait
+  window sized by the viewport keeps the header, mascot, composer, and the
+  step-by-step transcript legible.
+
+  The foreground hills are absolutely pinned to the section's bottom, so the
+  panel reserves their height (minus a 16px lip) below the window. The
+  landscape then frames the lower lip from below, not over the composer.
+  `translate` is where the Framer parallax would slide the panel down into
+  those hills as the page scrolls, which hides the footer composer on short
+  screens; only the sky layers keep drifting.
+*/
+@media (max-width: 1023.98px) {
+  .framer-site .framer-oJiFP .framer-x2ps8j .framer-1i5w2fk {
+    padding: 88px 0 calc(100vw / 5.04918 - 16px);
+  }
+
+  .framer-site .framer-oJiFP .framer-x2ps8j .framer-dqdt72 {
+    aspect-ratio: auto;
+    height: clamp(480px, 72svh, 640px);
+    max-width: none;
+    translate: none;
+  }
+}
+
+/*
+  Feature gallery. Below 1280 the section still uses its 720px tablet column,
+  so the published 16:9 card is only 405px tall; at 16:9 on a phone it is
+  ~187px, shorter than the header, answer, and composer together. Either way
+  the live print clipped and overlapped itself. Pay the card's true content
+  height instead, giving phones more room because the copy wraps further.
+*/
+@media (max-width: 1279.98px) {
+  .framer-site .framer-oJiFP .framer-95w5xq .framer-huqvop-container {
+    aspect-ratio: auto;
+    height: 600px;
+  }
+}
+
+/* Below 810px the hills bleed 120px past each edge, so reserve the wider box. */
+@media (max-width: 809.98px) {
+  .framer-site .framer-oJiFP .framer-x2ps8j .framer-1i5w2fk {
+    padding: 88px 0 calc((100vw + 240px) / 5.04918 - 16px);
+  }
+
+  .framer-site .framer-oJiFP .framer-95w5xq .framer-huqvop-container {
+    height: 640px;
+  }
+}
+
+/*
+  Above 1600px Framer centers the hero at its 1600px cap, which leaves bare
+  landing background down both sides of the sky and hills. Let the section run
+  edge to edge and keep the content column at its former width so nothing
+  inside shifts.
+*/
+@media (min-width: 1600px) {
+  .framer-site .framer-oJiFP .framer-x2ps8j {
+    max-width: none;
+    /* The section's hairline now sits against the window, not in the gutter. */
+    --border-left-width: 0px;
+    --border-right-width: 0px;
+  }
+
+  .framer-site .framer-oJiFP .framer-x2ps8j .framer-1i5w2fk {
+    max-width: calc(1600px - 48px);
+  }
+}
+
+/*
+  The CTA band gets the same treatment: above 1600px Framer caps it and leaves
+  bare landing background down both sides, so let the gradient and dunes meet
+  the window. The 1080px content column stays centred and unchanged.
+*/
+@media (min-width: 1600px) {
+  .framer-site .framer-oJiFP .framer-aofqy9 {
+    max-width: none;
+    --border-left-width: 0px;
+    --border-right-width: 0px;
+  }
+}
+
+/* Explicit dark island for any Powder block that must stay dark. */
+.pw-on-dark {
+  --token-ef8ecd6d-5204-4f29-b3b7-2d4dc011513a: #000;
+  --token-090acfc6-f7ee-4bf4-9b69-0b15cf2cb187: #fff3f0;
+  --token-c6de8ea4-3684-4c2f-917e-fc3d1879d6b0: #ffffffa6;
+  --token-9a0a5818-786e-4389-a1ff-e52b77b8236e: #0f0f0fd9;
+  --token-feab5ab7-d914-42dd-ad2d-73b5c8596806: #171717d9;
+  --token-27bd6520-c1b1-4e4d-94a8-4d38b552143d: #262626d9;
+  --token-aecd04de-bd30-4743-90e2-2b56d3d58e1b: #ffffff1a;
+  --token-e3ce13ec-ba16-45a8-a084-ab9af1d723e8: #ffffff40;
+  --token-259d8c78-fccd-4e6b-bbb0-32a9dcab750e: #000000d9;
+  --token-47679c26-af3f-4cd0-91b2-530be918763e: #fff0;
+  --token-792af9ed-53d8-45b2-94fd-014e7edc8f44: #fffc;
+  --token-3fab9d78-ec3a-44ec-ad62-b2eca6daf4a5: #17171780;
+  --token-33ef294f-bf95-4931-af4a-e98d2138d080: #7a7a7a;
+  --token-fa5efa90-02ea-4140-be93-9c156158d5ba: #303030f2;
+  --token-3890c723-b81b-4cd9-8ee4-78ba3e4a048f: #121212cc;
+  --token-030445e0-66b1-4cf5-86f5-06201f409f19: #1f1f1ff2;
+  --token-d22f0868-8c79-43bb-98c5-f93163ec74ff: #1b2228;
+  --token-6a452ef3-b274-4837-a15c-2ae68577eccf: #353f44;
+  --token-dedd8b7f-b7f1-475e-b235-b10db7e547da: #d39794;
+  --token-666d339b-7d60-4b7a-abe3-01853a672031: #177275;
+  --token-1ec80be1-93dc-4b5e-a38f-5b1f087c77a5: #0000;
+  --pw-line: rgba(255, 255, 255, 0.1);
+  --pw-card: rgba(5, 4, 3, 0.9);
+  --pw-link: rgb(0, 153, 255);
+  --pw-bg: #000;
+  --pw-nav-bg: transparent;
+  --pw-nav-line: transparent;
+  color-scheme: dark;
+}
+
+/* Framer hardcodes white on this preset; repoint it at the surface ink. */
+.framer-site.pw-surface .framer-styles-preset-fahce0:not(.rich-text-wrapper),
+.framer-site.pw-surface .framer-styles-preset-fahce0.rich-text-wrapper h2 {
+  --framer-text-color: var(
+    --token-090acfc6-f7ee-4bf4-9b69-0b15cf2cb187,
+    #241c17
+  );
+}
+
+/*
+  The Numbers cards are dark photo tiles regardless of the section's light
+  shell, so restore the original light-on-dark tokens inside the card grid.
+*/
+.pw-surface .framer-1t3akie .framer-1e2417t {
+  --token-090acfc6-f7ee-4bf4-9b69-0b15cf2cb187: #fff3f0;
+  --token-c6de8ea4-3684-4c2f-917e-fc3d1879d6b0: #ffffffa6;
+  --token-792af9ed-53d8-45b2-94fd-014e7edc8f44: #fffc;
+  --token-9a0a5818-786e-4389-a1ff-e52b77b8236e: #171717d9;
+  --token-aecd04de-bd30-4743-90e2-2b56d3d58e1b: #ffffff1a;
+  color-scheme: dark;
+}
+
+/* Inline black photo fades become the layer background on light surfaces. */
+.pw-surface .framer-11j972m-container > div,
+.pw-surface .framer-4sdup0-container > div {
+  background: linear-gradient(
+    to top,
+    var(--pw-bg) 0%,
+    color-mix(in srgb, var(--pw-bg) 82%, transparent) 38%,
+    transparent 100%
+  ) !important;
+}
+
+/*
+  Framer "L Primary" button draws its edge through ::after and its inline
+  --border-color is the same ink as the fill, so the border disappears. Set the
+  pseudo-element's border directly (inline custom properties do not reach it)
+  to the section surface at low opacity: a dim edge on every theme and dark
+  island, where the surface token is the natural opposite of the ink fill.
+*/
+.framer-site .framer-FkYLp.framer-v-efr9v5[data-border="true"]::after {
+  border-color: color-mix(
+    in srgb,
+    var(--token-ef8ecd6d-5204-4f29-b3b7-2d4dc011513a, #fff) 40%,
+    transparent
+  );
+}
+
+/*
+  Measure dashboard print (the "Ukur" slide). This is a decorative product
+  mock, not Lumina chrome, so its dark palette is scoped here instead of
+  becoming another global token set. The print itself is non-interactive; the
+  tab strip above it is the only control that changes slides.
+*/
+.measure-preview,
+.chat-preview,
+.about-preview {
+  --mp-backdrop: #141311;
+  --mp-shell: #21201e;
+  --mp-sidebar: #1f1e1c;
+  --mp-insights: #201f1d;
+  --mp-card: #1a1917;
+  --mp-well: #171614;
+  --mp-row: #2a2927;
+  --mp-row-hover: #252422;
+  --mp-control: #2c2b29;
+  --mp-control-2: #353432;
+  --mp-bubble: #353432;
+  --mp-bubble-line: #44423f;
+  --mp-avatar: #2e2d2b;
+  --mp-line: #2b2a28;
+  --mp-line-2: #383734;
+  --mp-line-3: #3d3c3a;
+  --mp-ink: #eceae7;
+  --mp-ink-2: #e4e2df;
+  --mp-ink-3: #a3a19d;
+  --mp-muted: #8a8883;
+  --mp-faint: #7b7975;
+  --mp-faint-2: #6c6a66;
+  --mp-accent: #92908d;
+  --mp-warm: #9e7b66;
+  --mp-danger: #e5484d;
+  --mp-logo: #c8c6c2;
+  --mp-logo-ink: #262523;
+  --mp-shadow: rgb(0 0 0 / 0.55);
+  container-type: inline-size;
+}
+
+.measure-preview .mp-sky {
+  background:
+    radial-gradient(120% 90% at 18% 8%, #4c3f3b 0%, transparent 58%),
+    radial-gradient(80% 60% at 82% 96%, #211a17 0%, transparent 62%),
+    linear-gradient(
+      178deg,
+      #1b2733 0%,
+      #3b3839 34%,
+      #6d4c3f 58%,
+      #2a211d 78%,
+      #151210 100%
+    );
+}
+
+.measure-preview .mp-sky::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(55% 40% at 12% 100%, #2c2420 0%, transparent 70%),
+    radial-gradient(45% 34% at 70% 100%, #241d19 0%, transparent 72%);
+}
+
+.measure-preview .mp-sidebar,
+.measure-preview .mp-insights {
+  display: flex;
+}
+
+.chat-preview .mp-sidebar,
+.chat-preview .mp-aside {
+  display: flex;
+}
+
+@container (max-width: 999px) {
+  .chat-preview .mp-aside {
+    display: none;
+  }
+}
+
+@container (max-width: 639px) {
+  .measure-preview .mp-sidebar {
+    display: none;
+  }
+}
+
+@container (max-width: 899px) {
+  .measure-preview .mp-card {
+    padding-block: 8px;
+  }
+
+  .measure-preview .mp-list {
+    padding-top: 6px;
+  }
+
+  .measure-preview .mp-list > li + li {
+    margin-top: 4px;
+  }
+
+  .measure-preview .mp-list-item {
+    line-height: 1.2;
+  }
+}
+
+@container (max-width: 999px) {
+  .measure-preview .mp-insights {
+    display: none;
+  }
+}
+
+.measure-preview .mp-fade-sidebar {
+  background: linear-gradient(to bottom, transparent 0%, var(--mp-sidebar) 92%);
+}
+
+.measure-preview .mp-fade-insights {
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    var(--mp-insights) 94%
+  );
+}
+
+/*
+  Chat prints (the "Tanya", "Periksa" and "Langkah" slides).
+
+  Same shell as the Measure print, but the window floats over a dusk photo and
+  is slightly translucent, so the product reads as a glass panel rather than a
+  flat card. Proportions follow the reference: 6.2% side inset and 3.6% top /
+  bottom inset (the gallery keeps a 1.78 aspect ratio, so the vertical padding
+  resolves to the same visual gap as the horizontal one).
+*/
+.chat-preview .ap-window {
+  background: color-mix(in srgb, var(--mp-shell) 88%, transparent);
+  backdrop-filter: blur(20px) saturate(115%);
+  -webkit-backdrop-filter: blur(20px) saturate(115%);
+}
+
+.chat-preview .mp-sidebar {
+  display: flex;
+  background: color-mix(in srgb, var(--mp-sidebar) 74%, transparent);
+}
+
+.chat-preview .mp-fade-sidebar {
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    color-mix(in srgb, var(--mp-sidebar) 74%, transparent) 92%
+  );
+}
+
+@container (max-width: 899px) {
+  .chat-preview .ap-title {
+    font-size: 19px;
+  }
+
+  .chat-preview .ap-sub {
+    font-size: 11px;
+  }
+
+  .chat-preview .ap-action {
+    padding-block: 6px;
+  }
+}
+
+@container (max-width: 639px) {
+  .chat-preview .mp-sidebar {
+    display: none;
+  }
+
+  /*
+    Six two-column pills leave ~70px for each label on a phone, so the longer
+    actions were cut to "Baca tangk...". A single column reads every label in
+    full; the taller hero card has the vertical room for it.
+  */
+  .chat-preview .ap-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .chat-preview .ap-action {
+    gap: 8px;
+    padding-inline: 10px;
+  }
+
+  .chat-preview .ap-action > span:last-child {
+    font-size: 11px;
+  }
+}
+
+/*
+  Theme adaptation. The prints used to be fixed-dark; now they follow the
+  landing theme so the gallery does not stay a black island on cream or paper.
+  Black keeps the base palette above. Cream is the warm default; paper is the
+  cooler opt-in. Only the scoped `--mp-*` values change, never the global
+  landing tokens.
+*/
+.landing[data-theme="cream"] .measure-preview,
+.landing[data-theme="cream"] .chat-preview,
+.landing[data-theme="cream"] .about-preview,
+.landing:not([data-theme]) .measure-preview,
+.landing:not([data-theme]) .chat-preview,
+.landing:not([data-theme]) .about-preview {
+  --mp-backdrop: #f7f1e8;
+  --mp-shell: #fffdf9;
+  --mp-sidebar: #f5eee3;
+  --mp-insights: #f8f2e8;
+  --mp-card: #fffdf9;
+  --mp-well: #f7f2e9;
+  --mp-row: #efe6d8;
+  --mp-row-hover: #eadfcf;
+  --mp-control: #f1e8da;
+  --mp-control-2: #e6dac6;
+  --mp-bubble: #efe1c8;
+  --mp-bubble-line: #e0d0b6;
+  --mp-avatar: #e9dfd0;
+  --mp-line: rgb(36 28 23 / 0.1);
+  --mp-line-2: rgb(36 28 23 / 0.16);
+  --mp-line-3: rgb(36 28 23 / 0.24);
+  --mp-ink: #241c17;
+  --mp-ink-2: #3d322a;
+  --mp-ink-3: #6b5e53;
+  --mp-muted: #8c8177;
+  --mp-faint: #a1968b;
+  --mp-faint-2: #b0a69b;
+  --mp-accent: #241c17;
+  --mp-warm: #9e7b66;
+  --mp-danger: #d92d20;
+  --mp-shadow: rgb(60 44 30 / 0.24);
+}
+
+.landing[data-theme="paper"] .measure-preview,
+.landing[data-theme="paper"] .chat-preview,
+.landing[data-theme="paper"] .about-preview {
+  --mp-backdrop: #ffffff;
+  --mp-shell: #ffffff;
+  --mp-sidebar: #f7fafc;
+  --mp-insights: #f8fbfd;
+  --mp-card: #ffffff;
+  --mp-well: #f7fafc;
+  --mp-row: #eff3f6;
+  --mp-row-hover: #e7edf1;
+  --mp-control: #f2f6f9;
+  --mp-control-2: #e4ebf0;
+  --mp-bubble: #d8e6ee;
+  --mp-bubble-line: #c8dae5;
+  --mp-avatar: #e8eef2;
+  --mp-line: rgb(27 34 40 / 0.1);
+  --mp-line-2: rgb(27 34 40 / 0.16);
+  --mp-line-3: rgb(27 34 40 / 0.24);
+  --mp-ink: #1b2228;
+  --mp-ink-2: #33404a;
+  --mp-ink-3: #5c6a73;
+  --mp-muted: #77848c;
+  --mp-faint: #93a0a8;
+  --mp-faint-2: #a3b0b8;
+  --mp-accent: #1b2228;
+  --mp-warm: #9a5a22;
+  --mp-danger: #c2362f;
+  --mp-shadow: rgb(27 34 40 / 0.18);
+}
+
+.landing[data-theme="cream"] .chat-preview .ap-window,
+.landing[data-theme="paper"] .chat-preview .ap-window,
+.landing:not([data-theme]) .chat-preview .ap-window {
+  background: var(--mp-shell);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.landing[data-theme="cream"] .chat-preview .mp-sidebar,
+.landing[data-theme="paper"] .chat-preview .mp-sidebar,
+.landing:not([data-theme]) .chat-preview .mp-sidebar {
+  background: var(--mp-sidebar);
+}
+
+.landing[data-theme="cream"] .chat-preview .mp-fade-sidebar,
+.landing[data-theme="paper"] .chat-preview .mp-fade-sidebar,
+.landing:not([data-theme]) .chat-preview .mp-fade-sidebar {
+  background: linear-gradient(to bottom, transparent 0%, var(--mp-sidebar) 92%);
+}
+
+.landing[data-theme="cream"] .measure-preview .mp-sky,
+.landing:not([data-theme]) .measure-preview .mp-sky {
+  background:
+    radial-gradient(120% 90% at 18% 8%, #efe1c8 0%, transparent 58%),
+    radial-gradient(80% 60% at 82% 96%, #e2d2b8 0%, transparent 62%),
+    linear-gradient(
+      178deg,
+      #f7f1e8 0%,
+      #f2e8da 34%,
+      #e9d9c2 58%,
+      #f0e6d8 78%,
+      #fbf7f0 100%
+    );
+}
+
+.landing[data-theme="paper"] .measure-preview .mp-sky {
+  background:
+    radial-gradient(120% 90% at 18% 8%, #e4eef4 0%, transparent 58%),
+    radial-gradient(80% 60% at 82% 96%, #dbe8ef 0%, transparent 62%),
+    linear-gradient(
+      178deg,
+      #ffffff 0%,
+      #f3f8fb 34%,
+      #e7f0f5 58%,
+      #f6fafc 78%,
+      #ffffff 100%
+    );
+}

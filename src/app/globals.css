@@ -1,0 +1,2185 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "../styles/appnext-tokens.css";
+@import "../styles/landing-tokens.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+  LUMINA DESIGN TOKENS — single source of truth.
+
+  Dark is not a taste decision: the red meter must read from the back of the
+  room during the demo (plan §4). No component may hardcode a colour.
+
+  CONTRACT NOTE (§9 "announce before changing the contract"):
+  the plan names one token `--accent` (#37d6a0, safe). shadcn/ui already owns
+  `--accent` as its neutral hover surface, so reusing that name would turn
+  every component hover state green. The palette is therefore exposed under
+  `--lumina-*`, with Tailwind utilities (`bg-brand`, `text-danger`, ...). The
+  values are identical to the plan; only the namespacing differs.
+*/
+
+@theme inline {
+  --font-heading: var(--font-sans);
+  --font-sans: var(--font-sans);
+
+  /* Lumina palette -> Tailwind utilities */
+  --color-bg: var(--lumina-bg);
+  --color-panel: var(--lumina-panel);
+  --color-panel-2: var(--lumina-panel-2);
+  --color-line: var(--lumina-line);
+  --color-txt: var(--lumina-txt);
+  --color-dim: var(--lumina-dim);
+  --color-danger: var(--lumina-danger);
+  --color-warn: var(--lumina-warn);
+  --color-field: var(--lumina-field);
+
+  /* Companion workspace accents (Cortex clone) -> utilities */
+  --color-brand: var(--lumina-brand);
+  --color-brand-strong: var(--lumina-brand-strong);
+  --color-brand-soft: var(--lumina-brand-soft);
+  --color-brand-tint: var(--lumina-brand-tint);
+  --color-brand-line: var(--lumina-brand-line);
+  --color-brand-glow: var(--lumina-brand-glow);
+  --color-amber-ink: var(--lumina-amber-ink);
+  --color-amber-soft: var(--lumina-amber-soft);
+  --color-page-1: var(--lumina-page-1);
+  --color-page-2: var(--lumina-page-2);
+  --color-page-3: var(--lumina-page-3);
+  --color-page-4: var(--lumina-page-4);
+  --color-frame: var(--lumina-frame);
+
+  /* Neutral chrome the reference draws in near-black and near-white. The
+     product palette only had two ink levels; the clone needs the full ramp
+     (button black, body black, icon grey, hairline) or the frame reads flat. */
+  --color-ink: var(--lumina-ink);
+  --color-ink-hover: var(--lumina-ink-hover);
+  --color-ink-soft: var(--lumina-ink-soft);
+  --color-ink-mute: var(--lumina-ink-mute);
+  --color-ink-faint: var(--lumina-ink-faint);
+  --color-ink-line: var(--lumina-ink-line);
+  --color-chip: var(--lumina-chip);
+  --color-chip-hover: var(--lumina-chip-hover);
+  --color-edge: var(--lumina-edge);
+  --color-edge-soft: var(--lumina-edge-soft);
+  --color-hairline: var(--lumina-hairline);
+  --color-hairline-strong: var(--lumina-hairline-strong);
+  --color-dot: var(--lumina-dot);
+  --color-dot-soft: var(--lumina-dot-soft);
+
+  /* Companion brand ramp, two stops deeper than the structural brand orange. */
+  --color-brand-chip: var(--lumina-brand-chip);
+  --color-brand-chip-ink: var(--lumina-brand-chip-ink);
+  --color-brand-ink: var(--lumina-brand-ink);
+  --color-brand-ink-soft: var(--lumina-brand-ink-soft);
+  --color-brand-edge: var(--lumina-brand-edge);
+  --color-brand-edge-soft: var(--lumina-brand-edge-soft);
+  --color-brand-soft-2: var(--lumina-brand-soft-2);
+
+  /* Reference dashboard action + selected-row stops. Named so the buttons use
+     the supplied hexes without literals in JSX. */
+  --color-brand-cta-from: var(--lumina-brand-cta-from);
+  --color-brand-cta-to: var(--lumina-brand-cta-to);
+  --color-brand-cta-hover-from: var(--lumina-brand-cta-hover-from);
+  --color-brand-cta-hover-to: var(--lumina-brand-cta-hover-to);
+  --color-nav-active-from: var(--lumina-nav-active-from);
+  --color-nav-active-to: var(--lumina-nav-active-to);
+  --color-nav-active-ink: var(--lumina-nav-active-ink);
+  --color-nav-active-icon: var(--lumina-nav-active-icon);
+  --color-filter-bg: var(--lumina-filter-bg);
+  --color-filter-ink: var(--lumina-filter-ink);
+
+  /* Agent identity -> border/tint utilities (never status). */
+  --color-agent-message: var(--lumina-agent-message);
+  --color-agent-message-soft: var(--lumina-agent-message-soft);
+  --color-agent-link: var(--lumina-agent-link);
+  --color-agent-link-soft: var(--lumina-agent-link-soft);
+  --color-agent-identity: var(--lumina-agent-identity);
+  --color-agent-identity-soft: var(--lumina-agent-identity-soft);
+  --color-agent-conversation: var(--lumina-agent-conversation);
+  --color-agent-conversation-soft: var(--lumina-agent-conversation-soft);
+  --color-agent-job: var(--lumina-agent-job);
+  --color-agent-job-soft: var(--lumina-agent-job-soft);
+  --color-agent-marketplace: var(--lumina-agent-marketplace);
+  --color-agent-marketplace-soft: var(--lumina-agent-marketplace-soft);
+  --color-agent-qris: var(--lumina-agent-qris);
+  --color-agent-qris-soft: var(--lumina-agent-qris-soft);
+  --color-agent-evidence: var(--lumina-agent-evidence);
+  --color-agent-evidence-soft: var(--lumina-agent-evidence-soft);
+
+  --color-cloud-1: var(--lumina-cloud-1);
+  --color-cloud-2: var(--lumina-cloud-2);
+  --color-cloud-3: var(--lumina-cloud-3);
+
+  /*
+    Ambient elevation. The reference composer is a white card on a grey page
+    with a soft, wide shadow rather than a hard border — that shadow is what
+    makes the input read as "lifted" instead of "outlined". Both are derived
+    from the text colour, so no component carries a literal rgba.
+  */
+  --shadow-rest: 0 8px 28px
+    color-mix(in oklab, var(--lumina-txt) 8%, transparent);
+  --shadow-lift: 0 10px 32px
+    color-mix(in oklab, var(--lumina-txt) 11%, transparent);
+  /* Reference glass cards in the workspace sidebar: a warm, wide ambient
+     shadow plus a tight contact shadow, so the card reads as paper floating on
+     the peach field instead of a bordered box. */
+  --shadow-panel:
+    0 8px 26px -6px rgb(150 75 35 / 0.07), 0 2px 6px rgb(150 75 35 / 0.03);
+  /* Primary CTA "slab": a solid darker edge under the button plus a soft
+     contact shadow, so the new-chat button reads as a raised key. The pressed
+     variant shortens the edge when the button is pushed down. */
+  --shadow-slab:
+    0 4px 0 0 var(--lumina-brand-ink),
+    0 14px 24px -12px
+    color-mix(in oklab, var(--lumina-brand-cta-to) 60%, transparent);
+  --shadow-slab-pressed:
+    0 2px 0 0 var(--lumina-brand-ink),
+    0 7px 14px -9px
+    color-mix(in oklab, var(--lumina-brand-cta-to) 45%, transparent);
+  /* The floating frame on the lavender field. */
+  --shadow-frame:
+    0 24px 70px color-mix(in oklab, var(--lumina-page-3) 62%, transparent),
+    0 2px 10px rgb(0 0 0 / 0.05);
+  --shadow-orb: 0 2px 8px
+    color-mix(in oklab, var(--lumina-brand-glow) 45%, transparent);
+
+  /* shadcn/ui surface mappings */
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* One card shape for every app dashboard. Keep this in step with the campaign
+   hero so content cards and the hero share an edge. Declared outside the
+   `inline` block so `rounded-card` resolves to a real utility. */
+@theme {
+  --radius-card: 22px;
+}
+
+/*
+ * Companion typography — mirrors DeepTutor's workspace:
+ *   Geist for chrome and user words, Lora for assistant prose and display
+ *   headings. Scope only this class; every other Lumina surface keeps Inter.
+ */
+.companion-font {
+  --font-sans:
+    var(--font-geist), "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
+    "Noto Sans SC", system-ui, sans-serif;
+  --font-serif:
+    var(--font-lora), "Songti SC", "STSong", "Noto Serif SC",
+    "Source Han Serif SC", SimSun, Georgia, serif;
+  font-family: var(--font-sans);
+}
+
+/* A caret on the final rendered block while an answer is still streaming. */
+.companion-prose.is-streaming > :last-child::after {
+  content: "";
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  margin-inline-start: 3px;
+  vertical-align: -0.12em;
+  background: currentColor;
+  animation: companion-caret 1s steps(2, start) infinite;
+}
+
+@keyframes companion-caret {
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes activity-orb-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes activity-orb-spin-reverse {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+@keyframes activity-orb-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+
+@keyframes trace-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/*
+ * Findings arrive before the panel settles. A short fall with a blur removes
+ * the "row popped into place" flash while staying faster than the reply text;
+ * `both` keeps the row invisible during its stagger delay.
+ */
+@keyframes finding-in {
+  from {
+    opacity: 0;
+    filter: blur(2px);
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0);
+  }
+}
+
+/* The result card is a new object in the conversation, not a re-render. */
+@keyframes card-rise {
+  from {
+    opacity: 0;
+    filter: blur(3px);
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0);
+  }
+}
+
+/* The document card unfolds from the composer's edge. */
+@keyframes document-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.995);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* A phase label changes without moving the elapsed-time column. */
+@keyframes label-swap {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Attachment and count chips: one small overshoot, no bounce loop. */
+@keyframes chip-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  60% {
+    transform: scale(1.03);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes check-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  60% {
+    transform: scale(1.12);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/*
+ * Indeterminate work line for a live sub-agent. It sweeps a third of the card
+ * width instead of pretending to be a percentage we do not measure.
+ */
+@keyframes live-sheen {
+  from {
+    transform: translateX(-120%);
+  }
+  to {
+    transform: translateX(420%);
+  }
+}
+
+/* The score meter fills once per result; the final value is the real score. */
+@keyframes meter-in {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(var(--score-fill));
+  }
+}
+
+/* Flowing data pulse along Panel Bukti orthogonal graph wires. */
+@keyframes panel-wire-flow {
+  from {
+    stroke-dashoffset: 48;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Smooth reveal for the inline agent detail drawer inside Panel Bukti. */
+@keyframes panel-slide-down {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Soft horizontal scan sweep for active/waiting agent cards. */
+@keyframes panel-scan-sweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(260%);
+  }
+}
+
+/*
+ * Streaming shimmer, extracted from the reference's `thinking-label-shimmer`:
+ * a 300%-wide gradient swept from 100% to 0% over 2.2s, linear and infinite.
+ * The gradient itself lives in `thinking-row.tsx` because it must be clipped to
+ * the text. Frozen at the midpoint under reduced motion so the label stays
+ * legible instead of disappearing.
+ */
+@keyframes thinking-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @keyframes thinking-shimmer {
+    from,
+    to {
+      background-position: 50% 0;
+    }
+  }
+}
+
+@keyframes auth-fade-slide-in {
+  from {
+    opacity: 0;
+    filter: blur(8px);
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0);
+  }
+}
+
+@keyframes auth-slide-right-in {
+  from {
+    opacity: 0;
+    filter: blur(8px);
+    transform: translateX(24px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateX(0) scale(1);
+  }
+}
+
+.auth-animate {
+  animation: auth-fade-slide-in 0.65s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.auth-slide-right {
+  animation: auth-slide-right-in 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.auth-delay-1 {
+  animation-delay: 0.06s;
+}
+.auth-delay-2 {
+  animation-delay: 0.12s;
+}
+.auth-delay-3 {
+  animation-delay: 0.18s;
+}
+.auth-delay-4 {
+  animation-delay: 0.24s;
+}
+.auth-delay-5 {
+  animation-delay: 0.3s;
+}
+.auth-delay-6 {
+  animation-delay: 0.36s;
+}
+
+/*
+ * Mascot micro-motion (companion empty state). The sprite itself only swaps
+ * expressions; these layers add life without touching the artwork: a slow
+ * float, a breathing brand halo, and a blurred bloom that picks up the
+ * mascot's own orange/cream. All three stop under reduced motion; the halo and
+ * bloom stay visible as static glow.
+ *
+ * The halo and bloom are larger than the mascot box by design, so they must not
+ * be clipped by a scroll container that frames the empty state. A single
+ * padded resolution rule keeps the glow whole at every breakpoint; the fit
+ * effect measures against its inner spacer, not the frame.
+ */
+@keyframes mascot-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes mascot-halo {
+  0%,
+  100% {
+    opacity: 0.5;
+    transform: scale(0.94);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1.05);
+  }
+}
+
+@keyframes mascot-bloom {
+  0%,
+  100% {
+    opacity: 0.3;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+.mascot-float {
+  animation: mascot-float 6s ease-in-out infinite;
+}
+.mascot-halo {
+  animation: mascot-halo 4s ease-in-out infinite;
+}
+.mascot-bloom {
+  animation: mascot-bloom 4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mascot-float,
+  .mascot-halo,
+  .mascot-bloom {
+    animation: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-animate,
+  .auth-slide-right {
+    animation: none;
+  }
+}
+
+/*
+  Hero entrance. The Framer print ships every hero block at `opacity: 0.001`
+  and lets the appear runtime reveal it after hydration, which held the
+  headline back until 2.2s on a cold visit. These keyframes run from the first
+  paint instead: the same fade and 24px rise, on the same stagger. Each block
+  carries its own `--hero-y`, `--hero-dur` and `--hero-delay` from `Hero.tsx`.
+*/
+@keyframes hero-enter {
+  from {
+    opacity: 0.001;
+    transform: translateY(var(--hero-y, 24px));
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hero-anim {
+  animation: hero-enter var(--hero-dur, 1s) cubic-bezier(0.33, 1, 0.68, 1)
+    var(--hero-delay, 0s) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-anim {
+    animation: none;
+  }
+}
+
+:root {
+  /* --- Lumina palette: LIGHT mode, "Ink" ---
+     Same token names, so no component needed rewriting.
+
+     Design language adapted from the pure-greyscale chat system surveyed in
+     `lumina-references/` (see STATUS.md): the page is a faint grey, raised
+     surfaces are pure white, and the whole chrome is neutral. Colour is
+     therefore reserved for ONE job — the risk bands — so any colour a judge
+     sees on screen is a finding, not decoration.
+
+     Two deliberate departures from that reference, both measured:
+       a. Body text stays at 16px, not 14px. This surface is used one-handed
+          on a phone by someone frightened (lumina-ui §bar.c).
+       b. `--lumina-warn` keeps its dark amber. The reference's #f57f17 is
+          2.6:1 on white and fails WCAG for text; #8a5300 is 5.5:1.
+
+     Contrast on white: txt 16.1:1, dim 5.7:1, danger 6.5:1,
+     warn 5.5:1 — every one clears 4.5:1, and the meter fill stays solid at
+     40px type so it reads from the back of the room. --- */
+  /* The workspace asks for Plus Jakarta; the self-hosted Inter variable font
+     is the fallback, so keep the token resolvable instead of leaving a
+     dangling `var()` that invalidates the whole font-family declaration. */
+  --font-jakarta: var(--font-sans);
+  --lumina-bg: #fafafa;
+  --lumina-panel: #ffffff;
+  --lumina-panel-2: #f5f5f5;
+  --lumina-line: #e0e0e0;
+  --lumina-txt: #1a1a1a;
+  --lumina-dim: #666666;
+  --lumina-danger: #c62828;
+  --lumina-warn: #8a5300;
+
+  /* Field border: a hairline that is visible but never reads as a box. */
+  --lumina-field: #dadada;
+  --lumina-field-hover: #bebebe;
+
+  /* --- Companion workspace accents ---
+     The companion surface is a literal clone of the Cortex reference the owner
+     supplied (`lumina-references/cortex_ui.tsx`). That design carried a violet
+     brand accent and a pink matching spine; both are retuned to the Lumina
+     orange brand here, and the product palette above has no
+     hue for chrome by design, so the reference values are absorbed here as
+     documented tokens instead of hex literals in JSX. They are used ONLY by the
+     companion workspace — never for risk bands, never for marketing. */
+  --lumina-brand: #ea580c; /* pipeline router, structural accent */
+  --lumina-brand-strong: #c2410c; /* accent text on brand-soft */
+  --lumina-brand-soft: #fff2e6; /* brand chip / toggle fill */
+  --lumina-brand-tint: #fff8f1; /* composer card shell */
+  --lumina-brand-line: #fde8d4; /* composer hairline */
+  --lumina-brand-glow: #fb9a4d; /* brand gradient midpoint */
+  --lumina-amber-ink: #9a6700; /* rule warning text */
+  --lumina-amber-soft: #fffdf7; /* rule warning strip */
+
+  /* Page field the frame floats on: the reference's lavender radial wash. */
+  --lumina-page-1: #e6dff5;
+  --lumina-page-2: #cfc3e4;
+  --lumina-page-3: #bfb1d6;
+  --lumina-page-4: #cbbde0;
+  /* Frame ground behind the three columns. */
+  --lumina-frame: #f3f3f3;
+
+  /* Neutral chrome ramp. Values are the reference's own greys, named so no
+     component carries a hex literal. */
+  --lumina-ink: #0d0d0d; /* primary action fill, headings */
+  --lumina-ink-hover: #1f1f1f;
+  --lumina-ink-soft: #262626; /* nav / thread body text */
+  --lumina-ink-mute: #525252; /* icon grey */
+  --lumina-ink-faint: #a3a3a3; /* captions, placeholders */
+  --lumina-ink-line: color-mix(
+    in srgb,
+    var(--lumina-bg) 38%,
+    transparent
+  ); /* dim edge on black action fills */
+  --lumina-chip: #f7f7f8; /* circular icon button fill */
+  --lumina-chip-hover: #f5f5f6;
+  --lumina-edge: #ebebeb; /* pill border */
+  --lumina-edge-soft: #efefef; /* dropdown border */
+  --lumina-hairline: rgb(0 0 0 / 0.03); /* white-card border on grey */
+  --lumina-hairline-strong: rgb(0 0 0 / 0.06);
+  --lumina-dot: #d4d4d8; /* dormant port / node ring */
+  --lumina-dot-soft: #e5e5e7; /* minimap bar, toolbar divider */
+
+  /* Companion brand ramp — deeper stops for chips, edges and icon inks. */
+  --lumina-brand-chip: #ffefe0;
+  --lumina-brand-chip-ink: #b45309;
+  --lumina-brand-ink: #9a4a08;
+  --lumina-brand-ink-soft: #d97706;
+  --lumina-brand-edge: #fbd7b4;
+  --lumina-brand-edge-soft: #fde3c9;
+  --lumina-brand-soft-2: #ffe5cc;
+
+  /* Reference dashboard action and selected-row colours. The CTA uses the
+     supplied #F66B1E -> #EC5310 gradient (#F9752B -> #E04809 on hover); the
+     selected sidebar row uses #FDE2D2 -> #FCE8DC with a #E85515 label and
+     #F05A1A icon. Kept separate from the structural brand ramp so the rest of
+     the product does not inherit the reference's exact stops. */
+  --lumina-brand-cta-from: #f66b1e;
+  --lumina-brand-cta-to: #ec5310;
+  --lumina-brand-cta-hover-from: #f9752b;
+  --lumina-brand-cta-hover-to: #e04809;
+  --lumina-nav-active-from: #fde2d2;
+  --lumina-nav-active-to: #fce8dc;
+  --lumina-nav-active-ink: #e85515;
+  --lumina-nav-active-icon: #f05a1a;
+  /* Soft bloom layered over the selected-row gradient. */
+  --lumina-nav-active-glow: rgb(255 255 255 / 0.72);
+
+  /* Reference level-filter track: #F9EFEA ground with #5C534E inactive
+     labels; the active pill reuses the #F05A1A selected-icon orange. */
+  --lumina-filter-bg: #f9efea;
+  --lumina-filter-ink: #5c534e;
+
+  /* Agent identity ramp. Hues are sampled from each agent's mascot portrait;
+     one lightness and chroma keep the row coherent. The line token paints a
+     2px border, the soft tint fills the bubble. Brand orange remains the action
+     accent — these never mean a status. */
+  --lumina-agent-message: oklch(0.52 0.11 337);
+  --lumina-agent-link: oklch(0.52 0.09 259);
+  --lumina-agent-identity: oklch(0.52 0.12 63);
+  --lumina-agent-email: var(--lumina-agent-identity);
+  --lumina-agent-email-soft: var(--lumina-agent-identity-soft);
+  --lumina-agent-injection: var(--lumina-agent-message);
+  --lumina-agent-injection-soft: var(--lumina-agent-message-soft);
+  --lumina-agent-conversation: oklch(0.52 0.12 21);
+  --lumina-agent-job: oklch(0.52 0.12 293);
+  --lumina-agent-marketplace: oklch(0.52 0.07 74);
+  --lumina-agent-qris: oklch(0.52 0.12 49);
+  --lumina-agent-evidence: oklch(0.52 0.08 166);
+
+  --lumina-agent-message-soft: oklch(0.96 0.02 337);
+  --lumina-agent-link-soft: oklch(0.96 0.02 259);
+  --lumina-agent-identity-soft: oklch(0.96 0.02 63);
+  --lumina-agent-conversation-soft: oklch(0.96 0.02 21);
+  --lumina-agent-job-soft: oklch(0.96 0.02 293);
+  --lumina-agent-marketplace-soft: oklch(0.96 0.02 74);
+  --lumina-agent-qris-soft: oklch(0.96 0.02 49);
+  --lumina-agent-evidence-soft: oklch(0.96 0.02 166);
+
+  /* The lavender field, drawn as three overlapping clouds over the radial. */
+  --lumina-cloud-1: rgb(255 255 255 / 0.65);
+  --lumina-cloud-2: rgb(250 242 255 / 0.6);
+  --lumina-cloud-3: rgb(182 163 214 / 0.45);
+
+  /* --- shadcn/ui surfaces, derived from the palette above --- */
+  --background: var(--lumina-bg);
+  --foreground: var(--lumina-txt);
+  --card: var(--lumina-panel);
+  --card-foreground: var(--lumina-txt);
+  --popover: var(--lumina-panel-2);
+  --popover-foreground: var(--lumina-txt);
+  --primary: var(--lumina-txt);
+  --primary-foreground: var(--lumina-bg);
+  --secondary: var(--lumina-panel-2);
+  --secondary-foreground: var(--lumina-txt);
+  --muted: var(--lumina-panel-2);
+  --muted-foreground: var(--lumina-dim);
+  --accent: var(--lumina-panel-2);
+  --accent-foreground: var(--lumina-txt);
+  --destructive: var(--lumina-danger);
+  --border: var(--lumina-line);
+  --input: var(--lumina-line);
+  --ring: var(--lumina-brand);
+
+  --chart-1: var(--lumina-brand);
+  --chart-2: var(--lumina-warn);
+  --chart-3: var(--lumina-danger);
+  --chart-4: var(--lumina-dim);
+  --chart-5: var(--lumina-line);
+
+  --radius: 0.5rem;
+
+  --sidebar: var(--lumina-panel);
+  --sidebar-foreground: var(--lumina-txt);
+  --sidebar-primary: var(--lumina-brand);
+  --sidebar-primary-foreground: var(--lumina-bg);
+  --sidebar-accent: var(--lumina-panel-2);
+  --sidebar-accent-foreground: var(--lumina-txt);
+  --sidebar-border: var(--lumina-line);
+  --sidebar-ring: var(--lumina-brand);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    @apply font-sans;
+    color-scheme: light;
+    /* Phones otherwise inflate small text on their own, so the same 13px chat
+       paragraph renders a different size per device. */
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    /* 16px floor on phones: the emergency page is used one-handed, at night. */
+    font-size: 1rem;
+    line-height: 1.6;
+    text-rendering: optimizeLegibility;
+  }
+
+  /*
+    The product owns the viewport (full-height app shells, internal scroll
+    regions). A browser bounce or pull-to-refresh drags that shell off its
+    ground and exposes the document canvas above it — a white band on every
+    page. Keep native scrolling, drop the overscroll.
+  */
+  html,
+  body {
+    overscroll-behavior-y: none;
+  }
+
+  /*
+    The canvas is painted from the body background by default, which is white.
+    Paint it with the workspace's warm paper instead, so a browser that still
+    rubber-bands (iOS Safari) reveals the same ground. Keep in sync with
+    `[data-workspace] { --lumina-bg }` in `styles/appnext-tokens.css`.
+  */
+  html:has([data-workspace]) {
+    background-color: #fff9f5;
+  }
+
+  /*
+    Motion timing is deliberately asymmetric. Arriving at a control wants a
+    fast answer; leaving wants a softer return, or the button snaps under the
+    eye. Press is near-instant because it is the "the click landed" signal.
+  */
+  :root {
+    --ease-out-soft: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --t-approach: 180ms;
+    --t-press: 80ms;
+    --t-leave: 280ms;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled),
+  a[data-pressable] {
+    transition:
+      transform var(--t-leave) var(--ease-spring),
+      background-color var(--t-leave) ease-out,
+      border-color var(--t-leave) ease-out,
+      color var(--t-leave) ease-out,
+      box-shadow var(--t-leave) ease-out,
+      opacity var(--t-leave) ease-out;
+  }
+
+  button:not(:disabled):active,
+  [role="button"]:not(:disabled):active,
+  a[data-pressable]:active {
+    transform: scale(0.96);
+    transition-duration: var(--t-press);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--lumina-brand);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+
+    button:not(:disabled):active {
+      transform: none;
+    }
+  }
+}
+
+/*
+  Touch devices apply :hover on first tap and keep it until the next tap, which
+  leaves buttons looking "stuck on". Anything decorative that responds to hover
+  belongs behind this query; press feedback stays universal.
+*/
+@media (hover: hover) and (pointer: fine) {
+  button:not(:disabled):hover,
+  [role="button"]:not(:disabled):hover,
+  a[data-pressable]:hover {
+    transition-duration: var(--t-approach);
+  }
+}
+
+/*
+  Arrow nudge: the glyph moves, the hit area does not. Moving the button itself
+  toward the cursor makes it slide out from under the pointer and flicker.
+*/
+.arrow-nudge {
+  transition: transform var(--t-leave) var(--ease-spring);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .group:hover .arrow-nudge,
+  .group:focus-visible .arrow-nudge {
+    transition-duration: var(--t-approach);
+  }
+
+  .group:hover .arrow-nudge--right {
+    transform: translateX(3px);
+  }
+
+  .group:hover .arrow-nudge--left {
+    transform: translateX(-3px);
+  }
+}
+
+/*
+  Browser surfaces. The parts nobody draws still carry the design: selection,
+  caret, placeholder, scrollbars, underline offset. They ship with defaults
+  that belong to no design system — theme them from the palette.
+*/
+
+::selection {
+  /*
+    Background only. Omitting `color` lets each surface keep its own text
+    colour, so selection stays readable on the dark app (light text) and on
+    the light marketing page (dark text) at once.
+  */
+  background: color-mix(in oklab, var(--lumina-brand) 32%, transparent);
+}
+
+textarea,
+input {
+  caret-color: var(--lumina-brand);
+}
+
+a {
+  text-underline-offset: 3px;
+}
+
+html {
+  scrollbar-width: thin;
+  scrollbar-color: var(--lumina-line) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--lumina-line);
+  border: 2px solid var(--lumina-bg);
+  border-radius: 8px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in oklab, var(--lumina-line), var(--lumina-dim) 35%);
+}
+
+/* Tabular figures for scores, timers and meters: digits must not jitter. */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/*
+  The companion workspace floats on a lavender field, not on the app ground.
+  Three layers: a radial wash, then two soft clouds lit from opposite corners.
+  Kept as one class because a multi-stop radial with percentages is unreadable
+  as an arbitrary Tailwind value and gets rebuilt on every rerender.
+*/
+.cortex-field {
+  background-color: var(--lumina-page-2);
+  background-image:
+    radial-gradient(
+      ellipse 55% 40% at 22% 8%,
+      var(--lumina-cloud-1) 0%,
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 50% 45% at 85% 88%,
+      var(--lumina-cloud-2) 0%,
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 45% 35% at 78% 18%,
+      var(--lumina-cloud-3) 0%,
+      transparent 65%
+    ),
+    radial-gradient(
+      circle at 18% 12%,
+      var(--lumina-page-1) 0%,
+      var(--lumina-page-2) 32%,
+      var(--lumina-page-3) 68%,
+      var(--lumina-page-4) 100%
+    );
+}
+
+/* A whisper of grain keeps the field from banding on a projector. */
+.cortex-field::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.5;
+  background-image: radial-gradient(var(--lumina-dot) 0.5px, transparent 0.5px);
+  background-size: 4px 4px;
+  mix-blend-mode: soft-light;
+}
+
+/* Dot-grid ground for the agent canvas. */
+.cortex-dots {
+  background-image: radial-gradient(
+    var(--lumina-dot) 1.15px,
+    transparent 1.15px
+  );
+  background-size: 14px 14px;
+}
+
+/* Warm architectural dot-grid canvas for Panel Bukti so white cards float with depth. */
+.panel-canvas-dots {
+  background-color: color-mix(in oklab, var(--lumina-panel-2) 48%, #ffffff);
+  background-image: radial-gradient(
+    color-mix(
+        in oklab,
+        var(--lumina-brand-edge) 72%,
+        var(--lumina-hairline-strong)
+      )
+      1.1px,
+    transparent 1.1px
+  );
+  background-size: 16px 16px;
+}
+
+/* Crisp elevated white card surface for Panel Bukti nodes and findings. */
+.panel-card-surface {
+  background-color: #ffffff;
+  border: 1px solid
+    color-mix(
+      in oklab,
+      var(--lumina-hairline-strong) 82%,
+      var(--lumina-brand-edge) 18%
+    );
+  box-shadow:
+    0 1px 2px rgb(150 75 35 / 0.04),
+    0 8px 22px -12px rgb(150 75 35 / 0.14);
+  transition:
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 200ms ease-out,
+    box-shadow 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 200ms ease-out;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .panel-card-surface:hover,
+  .panel-card-surface[data-highlighted="true"] {
+    border-color: color-mix(
+      in oklab,
+      var(--lumina-brand) 38%,
+      var(--lumina-brand-edge)
+    );
+    box-shadow:
+      0 3px 8px -2px rgb(150 75 35 / 0.08),
+      0 16px 32px -14px rgb(150 75 35 / 0.22);
+  }
+}
+
+/* Hero root card surface in Panel Bukti with a whisper of top warmth. */
+.panel-root-surface {
+  background-color: #ffffff;
+  background-image: radial-gradient(
+    120% 70% at 0% 0%,
+    color-mix(in oklab, var(--lumina-brand-tint) 90%, #ffffff) 0%,
+    rgb(255 255 255 / 0) 58%
+  );
+  border: 1px solid
+    color-mix(in oklab, var(--lumina-brand) 36%, var(--lumina-brand-edge));
+  box-shadow:
+    0 1px 3px rgb(150 75 35 / 0.06),
+    0 12px 28px -14px rgb(150 75 35 / 0.2);
+}
+
+.panel-wire-pulse {
+  stroke-dasharray: 5 19;
+  stroke-linecap: round;
+  animation: panel-wire-flow 1.8s linear infinite;
+}
+
+.panel-wire-pulse--live {
+  stroke-dasharray: 7 15;
+  stroke-linecap: round;
+  animation: panel-wire-flow 0.9s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel-wire-pulse,
+  .panel-wire-pulse--live {
+    animation: none;
+    opacity: 0;
+  }
+}
+
+/* ---- Belajar paginated story surfaces, cartoon comic system & gamification ---- */
+@keyframes belajar-shimmer {
+  0% {
+    transform: translateX(-140%) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(240%) skewX(-18deg);
+  }
+}
+
+@keyframes belajar-sunburst {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes comic-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-1deg);
+  }
+  50% {
+    transform: translateY(-5px) rotate(1deg);
+  }
+}
+
+.comic-scope {
+  --comic-ink: #181412;
+  --comic-paper: #fcf6e8;
+  --comic-yellow: #ffd426;
+  --comic-yellow-deep: #f5b700;
+  --comic-orange: #f05a1a;
+  --comic-red: #ef4423;
+  --comic-blue: #1f64eb;
+  --comic-blue-deep: #154cc2;
+  --comic-green: #22c55e;
+  --comic-green-deep: #15803d;
+}
+
+/* Warm comic graph-paper grid backdrop (matches reference board) */
+.comic-grid-bg {
+  background-color: #fcf6e8;
+  background-image:
+    linear-gradient(to right, rgb(24 20 18 / 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(24 20 18 / 0.055) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* Iconic black-and-white checkered scoreboard header strip */
+.comic-checker-strip {
+  height: 12px;
+  background-color: #ffffff;
+  background-image:
+    linear-gradient(45deg, #181412 25%, transparent 25%),
+    linear-gradient(-45deg, #181412 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #181412 75%),
+    linear-gradient(-45deg, transparent 75%, #181412 75%);
+  background-size: 12px 12px;
+  background-position:
+    0 0,
+    0 6px,
+    6px -6px,
+    -6px 0;
+  border-bottom: 2.5px solid #181412;
+}
+
+/* Bold yellow-and-black diagonal comic hazard warning tape */
+.comic-hazard-strip {
+  height: 13px;
+  background-color: #ffd426;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    #ffd426 0 11px,
+    #181412 11px 22px
+  );
+  border-bottom: 2.5px solid #181412;
+}
+
+/* Warm cream paper with subtle comic Ben-Day dot texture */
+.comic-halftone-cream {
+  background-color: #fcf6e8;
+  background-image: radial-gradient(
+    rgb(24 20 18 / 0.065) 1.1px,
+    transparent 1.1px
+  );
+  background-size: 10px 10px;
+}
+
+/* Detective dossier notebook ruled paper */
+.comic-paper-ruled {
+  background-color: #fffdf7;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0 27px,
+    rgb(31 100 235 / 0.085) 27px 28px
+  );
+}
+
+/* Comic cobalt blueprint panel with crisp grid lines + white dot matrix (matches reference image 1 & 4) */
+.comic-blueprint-panel {
+  background-color: #1c5de0;
+  background-image:
+    radial-gradient(rgb(255 255 255 / 0.34) 1.25px, transparent 1.25px),
+    linear-gradient(to right, rgb(255 255 255 / 0.11) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.11) 1px, transparent 1px),
+    linear-gradient(180deg, #276ef5 0%, #1750c7 100%);
+  background-size:
+    22px 22px,
+    22px 22px,
+    22px 22px,
+    100% 100%;
+  border: 2.5px solid #181412;
+  box-shadow: 5px 5px 0 #181412;
+}
+
+/* Retro comic coral-red dotted showcase box (matches reference image 3 ticket inner box) */
+.comic-coral-box {
+  background-color: #e84c52;
+  background-image:
+    radial-gradient(rgb(255 255 255 / 0.18) 1.25px, transparent 1.25px),
+    linear-gradient(180deg, #f25c61 0%, #db3c46 100%);
+  background-size:
+    12px 12px,
+    100% 100%;
+  border: 2.5px solid #181412;
+  box-shadow:
+    inset 0 2px 0 rgb(255 255 255 / 0.28),
+    3px 3px 0 #181412;
+}
+
+/* Retro comic yellow halftone panel with vibrant sunshine gradient */
+.comic-halftone-yellow {
+  background-color: #ffd426;
+  background-image:
+    radial-gradient(rgb(24 20 18 / 0.11) 1.2px, transparent 1.2px),
+    linear-gradient(180deg, #ffe454 0%, #ffd01e 55%, #f2b400 100%);
+  background-size:
+    9px 9px,
+    100% 100%;
+  border: 2.5px solid #181412;
+  box-shadow: 5px 5px 0 #181412;
+}
+
+/* Retro comic orange/flame halftone panel with vibrant vertical gradient */
+.comic-halftone-orange {
+  background-color: #f05a1a;
+  background-image:
+    radial-gradient(rgb(255 255 255 / 0.16) 1.2px, transparent 1.2px),
+    linear-gradient(180deg, #ff7033 0%, #ee4e14 55%, #d6380a 100%);
+  background-size:
+    9px 9px,
+    100% 100%;
+  border: 2.5px solid #181412;
+  box-shadow: 5px 5px 0 #181412;
+}
+
+/* Retro comic crimson halftone panel */
+.comic-halftone-red {
+  background-color: #ef4423;
+  background-image:
+    radial-gradient(rgb(255 255 255 / 0.16) 1.2px, transparent 1.2px),
+    linear-gradient(180deg, #ff5e3a 0%, #e83919 60%, #c9280d 100%);
+  background-size:
+    9px 9px,
+    100% 100%;
+  border: 2.5px solid #181412;
+  box-shadow: 4px 4px 0 #181412;
+}
+
+/* Retro comic emerald halftone panel */
+.comic-halftone-green {
+  background-color: #22c55e;
+  background-image:
+    radial-gradient(rgb(24 20 18 / 0.1) 1.2px, transparent 1.2px),
+    linear-gradient(180deg, #4ade80 0%, #22c55e 55%, #16a34a 100%);
+  background-size:
+    9px 9px,
+    100% 100%;
+  border: 2.5px solid #181412;
+  box-shadow: 4px 4px 0 #181412;
+}
+
+/* Flush modifiers when halftone/blueprint surfaces sit inside an already-framed .comic-card */
+.comic-inset-flush {
+  border: 0;
+  box-shadow: none;
+}
+
+.comic-inset-header {
+  border: 0;
+  border-bottom: 2.5px solid #181412;
+  box-shadow: none;
+}
+
+/* Inked comic speech bubble with downward left pointer */
+.comic-speech-bubble {
+  position: relative;
+  background-color: #ffffff;
+  border: 2px solid #181412;
+  box-shadow: 3px 3px 0 #181412;
+}
+
+.comic-speech-bubble::after {
+  content: "";
+  position: absolute;
+  bottom: -8px;
+  left: 22px;
+  width: 12px;
+  height: 12px;
+  background-color: #ffffff;
+  border-right: 2px solid #181412;
+  border-bottom: 2px solid #181412;
+  transform: rotate(45deg);
+}
+
+/* Rotated comic rubber stamp seal */
+.comic-stamp {
+  border: 2px dashed currentColor;
+  box-shadow:
+    0 0 0 2px #ffffff,
+    2px 2px 0 #181412;
+  transform: rotate(-3deg);
+}
+
+/* Split two-tone pill section badge (matches BIAYA|PENDAFTARAN & KLASEMEN|TURNAMEN) */
+.comic-split-pill {
+  display: inline-flex;
+  align-items: stretch;
+  overflow: hidden;
+  border-radius: 9999px;
+  border: 2.5px solid #181412;
+  box-shadow:
+    inset 0 2px 0 rgb(255 255 255 / 0.4),
+    0 4px 0 #181412;
+}
+
+/* Main cartoon card: thick ink outline + solid offset shadow */
+.comic-card,
+.belajar-stage-card {
+  background-color: #ffffff;
+  border: 2.5px solid #181412;
+  box-shadow: 5px 5px 0 #181412;
+}
+
+.belajar-brief-hero {
+  background-color: #ffffff;
+  border: 2.5px solid #181412;
+  box-shadow: 6px 6px 0 #181412;
+}
+
+.belajar-stepper-card {
+  background-color: #ffffff;
+  border: 2.5px solid #181412;
+  box-shadow: 5px 5px 0 #181412;
+}
+
+.comic-card-sm {
+  background-color: #ffffff;
+  border: 2px solid #181412;
+  box-shadow: 3px 3px 0 #181412;
+  transition:
+    transform 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 150ms ease-out;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .comic-card-interactive:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 #181412;
+  }
+}
+
+.comic-card-interactive:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1.5px 1.5px 0 #181412;
+}
+
+/* ---- Signature 3D Glossy Bevel Gradient Comic Buttons (Reference Image 1) ---- */
+.comic-btn,
+.comic-btn-red,
+.comic-btn-yellow,
+.comic-btn-blue,
+.comic-btn-green,
+.comic-btn-white,
+.comic-btn-dark {
+  border: 2.5px solid #181412;
+  transition:
+    transform 120ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 120ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 140ms ease-out;
+}
+
+.comic-btn {
+  box-shadow:
+    inset 0 2px 0 rgb(255 255 255 / 0.45),
+    inset 0 -3px 0 rgb(24 20 18 / 0.18),
+    0 4px 0 #181412;
+}
+
+.comic-btn-red {
+  background-image: linear-gradient(
+    180deg,
+    #ff7447 0%,
+    #f14619 52%,
+    #d42b08 100%
+  );
+  color: #ffffff;
+  box-shadow:
+    inset 0 2.5px 0 rgb(255 255 255 / 0.48),
+    inset 0 -4px 0 #941f06,
+    0 4px 0 #181412;
+}
+
+.comic-btn-yellow {
+  background-image: linear-gradient(
+    180deg,
+    #ffed66 0%,
+    #ffd426 52%,
+    #f0b100 100%
+  );
+  color: #181412;
+  box-shadow:
+    inset 0 2.5px 0 rgb(255 255 255 / 0.72),
+    inset 0 -4px 0 #b88200,
+    0 4px 0 #181412;
+}
+
+.comic-btn-blue {
+  background-image: linear-gradient(
+    180deg,
+    #5496ff 0%,
+    #2563eb 52%,
+    #1644b5 100%
+  );
+  color: #ffffff;
+  box-shadow:
+    inset 0 2.5px 0 rgb(255 255 255 / 0.44),
+    inset 0 -4px 0 #0d2b7a,
+    0 4px 0 #181412;
+}
+
+.comic-btn-green {
+  background-image: linear-gradient(
+    180deg,
+    #5be88e 0%,
+    #22c55e 52%,
+    #159944 100%
+  );
+  color: #181412;
+  box-shadow:
+    inset 0 2.5px 0 rgb(255 255 255 / 0.56),
+    inset 0 -4px 0 #0f6b30,
+    0 4px 0 #181412;
+}
+
+.comic-btn-white {
+  background-image: linear-gradient(
+    180deg,
+    #ffffff 0%,
+    #fffaf0 62%,
+    #efe4cc 100%
+  );
+  color: #181412;
+  box-shadow:
+    inset 0 2.5px 0 #ffffff,
+    inset 0 -4px 0 #cabda2,
+    0 4px 0 #181412;
+}
+
+.comic-btn-dark {
+  background-image: linear-gradient(
+    180deg,
+    #36302c 0%,
+    #1c1816 58%,
+    #0e0c0b 100%
+  );
+  color: #ffd426;
+  box-shadow:
+    inset 0 2px 0 rgb(255 255 255 / 0.22),
+    inset 0 -4px 0 #050404,
+    0 4px 0 #181412;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .comic-btn:not(:disabled):hover,
+  .comic-btn-red:not(:disabled):hover,
+  .comic-btn-yellow:not(:disabled):hover,
+  .comic-btn-blue:not(:disabled):hover,
+  .comic-btn-green:not(:disabled):hover,
+  .comic-btn-white:not(:disabled):hover,
+  .comic-btn-dark:not(:disabled):hover {
+    transform: translateY(-1.5px);
+    filter: brightness(1.04);
+  }
+  .comic-btn:not(:disabled):hover {
+    box-shadow:
+      inset 0 2px 0 rgb(255 255 255 / 0.5),
+      inset 0 -3px 0 rgb(24 20 18 / 0.18),
+      0 5.5px 0 #181412;
+  }
+  .comic-btn-red:not(:disabled):hover {
+    box-shadow:
+      inset 0 2.5px 0 rgb(255 255 255 / 0.56),
+      inset 0 -4px 0 #941f06,
+      0 5.5px 0 #181412;
+  }
+  .comic-btn-yellow:not(:disabled):hover {
+    box-shadow:
+      inset 0 2.5px 0 rgb(255 255 255 / 0.8),
+      inset 0 -4px 0 #b88200,
+      0 5.5px 0 #181412;
+  }
+  .comic-btn-blue:not(:disabled):hover {
+    box-shadow:
+      inset 0 2.5px 0 rgb(255 255 255 / 0.52),
+      inset 0 -4px 0 #0d2b7a,
+      0 5.5px 0 #181412;
+  }
+  .comic-btn-green:not(:disabled):hover {
+    box-shadow:
+      inset 0 2.5px 0 rgb(255 255 255 / 0.62),
+      inset 0 -4px 0 #0f6b30,
+      0 5.5px 0 #181412;
+  }
+  .comic-btn-white:not(:disabled):hover {
+    box-shadow:
+      inset 0 2.5px 0 #ffffff,
+      inset 0 -4px 0 #cabda2,
+      0 5.5px 0 #181412;
+  }
+  .comic-btn-dark:not(:disabled):hover {
+    box-shadow:
+      inset 0 2px 0 rgb(255 255 255 / 0.28),
+      inset 0 -4px 0 #050404,
+      0 5.5px 0 #181412;
+  }
+}
+
+.comic-btn:not(:disabled):active,
+.comic-btn-red:not(:disabled):active,
+.comic-btn-yellow:not(:disabled):active,
+.comic-btn-blue:not(:disabled):active,
+.comic-btn-green:not(:disabled):active,
+.comic-btn-white:not(:disabled):active,
+.comic-btn-dark:not(:disabled):active {
+  transform: translateY(3px) !important;
+  box-shadow:
+    inset 0 2px 0 rgb(255 255 255 / 0.25),
+    0 1px 0 #181412 !important;
+}
+
+/* Bold cartoon sticker tag */
+.comic-sticker {
+  border: 2px solid #181412;
+  box-shadow:
+    inset 0 1.5px 0 rgb(255 255 255 / 0.48),
+    2.5px 2.5px 0 #181412;
+}
+
+/* Square numbered comic tile (01, 02, 03...) */
+.comic-num-tile {
+  border: 2px solid #181412;
+  box-shadow: 2.5px 2.5px 0 #181412;
+}
+
+/* Decorative corner rivet dot */
+.comic-rivet {
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background-color: #ffd426;
+  border: 2px solid #181412;
+}
+
+/* Comic floating title with crisp dark outline shadow */
+.comic-title-pop {
+  text-shadow:
+    -1.5px -1.5px 0 #181412,
+    1.5px -1.5px 0 #181412,
+    -1.5px 1.5px 0 #181412,
+    1.5px 1.5px 0 #181412,
+    0 3px 0 #181412;
+}
+
+/* Deep 3D extruded arcade/comic display typography (dark/cobalt/orange/red banners) */
+.comic-3d-hero {
+  color: #ffffff;
+  -webkit-text-stroke: 1.25px #181412;
+  paint-order: stroke fill;
+  text-shadow:
+    -1.5px -1.5px 0 #181412,
+    1.5px -1.5px 0 #181412,
+    -1.5px 1.5px 0 #181412,
+    1.5px 1.5px 0 #181412,
+    1px 2px 0 #181412,
+    2px 3px 0 #181412,
+    3px 4.5px 0 #181412,
+    4px 6px 0 #181412;
+}
+
+/* Deep 3D extruded comic hero typography for bright yellow/green halftone banners */
+.comic-3d-hero-light {
+  color: #ffffff;
+  -webkit-text-stroke: 1.4px #181412;
+  paint-order: stroke fill;
+  text-shadow:
+    -1.5px -1.5px 0 #181412,
+    1.5px -1.5px 0 #181412,
+    -1.5px 1.5px 0 #181412,
+    1.5px 1.5px 0 #181412,
+    1px 2px 0 #181412,
+    2px 3.5px 0 #181412,
+    3px 5px 0 #181412,
+    4px 6.5px 0 #181412;
+}
+
+/* Bold 3D extruded golden comic section title on warm cream canvas (e.g. ALUR MISI, KATALOG MISI) */
+.comic-3d-section {
+  color: #ffd426;
+  -webkit-text-stroke: 1.5px #181412;
+  paint-order: stroke fill;
+  text-shadow:
+    -1.5px -1.5px 0 #181412,
+    1.5px -1.5px 0 #181412,
+    -1.5px 1.5px 0 #181412,
+    1.5px 1.5px 0 #181412,
+    1px 2px 0 #181412,
+    2px 3.5px 0 #181412,
+    3px 5px 0 #181412;
+}
+
+/* Crisp 3D extruded white heading for dark/cobalt card headers (e.g. RINGKASAN MISI) */
+.comic-3d-header-white {
+  color: #ffffff;
+  -webkit-text-stroke: 1px #181412;
+  paint-order: stroke fill;
+  text-shadow:
+    -1px -1px 0 #181412,
+    1px -1px 0 #181412,
+    -1px 1px 0 #181412,
+    1px 1px 0 #181412,
+    1px 2px 0 #181412,
+    2px 3.5px 0 #181412;
+}
+
+/* Crisp 3D extruded comic heading for sunny yellow card headers (e.g. TIPS PENTING) */
+.comic-3d-header-gold {
+  color: #ffffff;
+  -webkit-text-stroke: 1.2px #181412;
+  paint-order: stroke fill;
+  text-shadow:
+    -1px -1px 0 #181412,
+    1px -1px 0 #181412,
+    -1px 1px 0 #181412,
+    1px 1px 0 #181412,
+    1px 2px 0 #d42b08,
+    2px 3.5px 0 #181412;
+}
+
+/* Giant 3D extruded storyboard chapter numerals (01, 02, 03) */
+.comic-3d-num {
+  -webkit-text-stroke: 1.5px #181412;
+  paint-order: stroke fill;
+  text-shadow:
+    -1.5px -1.5px 0 #181412,
+    1.5px -1.5px 0 #181412,
+    -1.5px 1.5px 0 #181412,
+    1.5px 1.5px 0 #181412,
+    1.5px 2.5px 0 #181412,
+    3px 4.5px 0 #181412;
+}
+
+/* Giant 3D extruded verdict risk score readout (e.g. 95) */
+.comic-3d-score {
+  -webkit-text-stroke: 1.75px #181412;
+  paint-order: stroke fill;
+  text-shadow:
+    -1.5px -1.5px 0 #181412,
+    1.5px -1.5px 0 #181412,
+    -1.5px 1.5px 0 #181412,
+    1.5px 1.5px 0 #181412,
+    2px 3px 0 #181412,
+    3.5px 5px 0 #181412;
+}
+
+/* Diagonal retro-comic caution/hazard strip for high-risk score cards */
+.comic-hazard-strip {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    #181412 0 10px,
+    #ffd426 10px 20px
+  );
+  border-bottom: 2px solid #181412;
+}
+
+/* Crisp retro-comic halftone headers for verdict panels */
+.comic-halftone-crimson {
+  background-color: #d92d20;
+  background-image: radial-gradient(
+    circle,
+    rgb(255 255 255 / 0.16) 1.4px,
+    transparent 1.4px
+  );
+  background-size: 9px 9px;
+}
+
+.comic-halftone-amber {
+  background-color: #ffd426;
+  background-image: radial-gradient(
+    circle,
+    rgb(24 20 18 / 0.11) 1.3px,
+    transparent 1.3px
+  );
+  background-size: 9px 9px;
+}
+
+.comic-halftone-emerald {
+  background-color: #149e58;
+  background-image: radial-gradient(
+    circle,
+    rgb(255 255 255 / 0.16) 1.4px,
+    transparent 1.4px
+  );
+  background-size: 9px 9px;
+}
+
+.comic-halftone-slate {
+  background-color: #2b2623;
+  background-image: radial-gradient(
+    circle,
+    rgb(255 255 255 / 0.12) 1.4px,
+    transparent 1.4px
+  );
+  background-size: 9px 9px;
+}
+
+.comic-halftone-berry {
+  background-color: #c0267d;
+  background-image:
+    radial-gradient(rgb(255 255 255 / 0.18) 1.25px, transparent 1.25px),
+    linear-gradient(180deg, #db3894 0%, #be2179 58%, #9b1660 100%);
+  background-size:
+    9px 9px,
+    100% 100%;
+}
+
+.comic-halftone-violet {
+  background-color: #6d28d9;
+  background-image:
+    radial-gradient(rgb(255 255 255 / 0.18) 1.25px, transparent 1.25px),
+    linear-gradient(180deg, #8b5cf6 0%, #7034e3 58%, #581fb8 100%);
+  background-size:
+    9px 9px,
+    100% 100%;
+}
+
+.comic-halftone-ochre {
+  background-color: #d97706;
+  background-image:
+    radial-gradient(rgb(255 255 255 / 0.18) 1.25px, transparent 1.25px),
+    linear-gradient(180deg, #f59e0b 0%, #d97706 58%, #b45309 100%);
+  background-size:
+    9px 9px,
+    100% 100%;
+}
+
+/* ---- Retro-Comic Agent Card Micro-Interactions & Animations ---- */
+@keyframes comic-agent-scan {
+  0% {
+    transform: translateX(-160%) skewX(-22deg);
+  }
+  100% {
+    transform: translateX(340%) skewX(-22deg);
+  }
+}
+
+@keyframes comic-drawer-open {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes comic-stamp-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.8) rotate(-4deg);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.06) rotate(1deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes comic-card-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  65% {
+    opacity: 1;
+    transform: translateY(-1.5px) scale(1.005);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.comic-agent-card {
+  background-color: #ffffff;
+  border: 2.5px solid #181412;
+  box-shadow: 4.5px 4.5px 0 #181412;
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 160ms ease-out;
+}
+
+.comic-agent-card-sm {
+  background-color: #ffffff;
+  border: 2px solid #181412;
+  box-shadow: 3px 3px 0 #181412;
+  transition:
+    transform 170ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 170ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 150ms ease-out;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .comic-agent-card-lift:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 6.5px 6.5px 0 #181412;
+  }
+  .comic-agent-card-sm-lift:hover {
+    transform: translate(-1.5px, -1.5px);
+    box-shadow: 4.5px 4.5px 0 #181412;
+  }
+}
+
+.comic-agent-card-sm-lift:active {
+  transform: translate(1.5px, 1.5px);
+  box-shadow: 1.5px 1.5px 0 #181412;
+}
+
+.comic-portrait-tile {
+  border: 2px solid #181412;
+  box-shadow: 2.5px 2.5px 0 #181412;
+  transition:
+    transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 180ms ease-out;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .group\/agent-card:hover .comic-portrait-tile,
+  .group\/info:hover .comic-portrait-tile,
+  .group\/node:hover .comic-portrait-tile,
+  .group\/agent:hover .comic-portrait-tile {
+    transform: rotate(-4deg) scale(1.08);
+    box-shadow: 3.5px 3.5px 0 #181412;
+  }
+}
+
+.comic-agent-scan {
+  animation: comic-agent-scan 1.75s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.comic-stamp-pop {
+  animation: comic-stamp-pop 300ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.comic-card-pop {
+  animation: comic-card-pop 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+details[open] > .comic-drawer-body,
+[data-state="open"] > .comic-drawer-body {
+  animation: comic-drawer-open 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes comic-arrow-nudge {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(3px);
+  }
+}
+
+@keyframes comic-shine-pass {
+  0% {
+    transform: translateX(-160%) skewX(-22deg);
+  }
+  28%,
+  100% {
+    transform: translateX(260%) skewX(-22deg);
+  }
+}
+
+.comic-arrow-pulse {
+  animation: comic-arrow-nudge 1.6s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+}
+
+.comic-shine-sweep {
+  animation: comic-shine-pass 3.8s ease-in-out infinite;
+}
+
+/* Soft spinning comic radial rays behind hero artwork showcase */
+.comic-sunburst-rays {
+  background-image: repeating-conic-gradient(
+    from 0deg,
+    rgb(255 212 38 / 0.28) 0deg 14deg,
+    transparent 14deg 28deg
+  );
+  animation: belajar-sunburst 26s linear infinite;
+}
+
+.comic-bob {
+  animation: comic-bob 3.6s ease-in-out infinite;
+}
+
+@keyframes comic-float-slow {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(-1.5deg);
+  }
+  50% {
+    transform: translateY(-6px) rotate(1.5deg);
+  }
+}
+
+@keyframes comic-float-alt {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(2deg);
+  }
+  50% {
+    transform: translateY(-5px) rotate(-2.5deg);
+  }
+}
+
+@keyframes comic-sparkle-twinkle {
+  0%,
+  100% {
+    transform: scale(0.92) rotate(0deg);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(1.16) rotate(14deg);
+    opacity: 1;
+  }
+}
+
+.comic-float-slow {
+  animation: comic-float-slow 4.2s ease-in-out infinite;
+}
+
+.comic-float-alt {
+  animation: comic-float-alt 5s ease-in-out infinite;
+}
+
+.comic-sparkle-twinkle {
+  animation: comic-sparkle-twinkle 2.8s ease-in-out infinite;
+}
+
+/* Warm comic ledger graph-grid paper background (matching Podium & Belajar references) */
+.comic-grid-paper {
+  background-color: #fffdf9;
+  background-image:
+    linear-gradient(to right, rgb(24 20 18 / 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(24 20 18 / 0.045) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.belajar-badge-shimmer {
+  animation: belajar-shimmer 2.4s ease-in-out infinite;
+}
+
+.belajar-sunburst {
+  animation: belajar-sunburst 18s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .belajar-badge-shimmer,
+  .belajar-sunburst,
+  .comic-bob,
+  .comic-float-slow,
+  .comic-float-alt,
+  .comic-sparkle-twinkle,
+  .comic-arrow-pulse,
+  .comic-shine-sweep,
+  .comic-sunburst-rays,
+  .comic-agent-scan,
+  .comic-stamp-pop,
+  .comic-card-pop,
+  details[open] > .comic-drawer-body,
+  [data-state="open"] > .comic-drawer-body {
+    animation: none;
+  }
+
+  .comic-agent-card-lift:hover,
+  .comic-agent-card-sm-lift:hover,
+  .group\/agent-card:hover .comic-portrait-tile,
+  .group\/info:hover .comic-portrait-tile,
+  .group\/node:hover .comic-portrait-tile,
+  .group\/agent:hover .comic-portrait-tile {
+    transform: none;
+  }
+}
+
+/*
+ * Black action fills (the shadcn default variant, plus asChild anchors that keep
+ * `bg-primary`) get a dim edge so they read as a button instead of a void on
+ * dark surfaces. tailwind-merge drops `bg-primary` whenever a component
+ * overrides the background, so coloured buttons are untouched.
+ */
+button.bg-primary,
+a.bg-primary {
+  border-color: var(--lumina-ink-line);
+}
+
+/*
+ * Workspace active nav row. The reference selected row is a flat peach, which
+ * reads as a single colour at 40px; a soft radial bloom over the diagonal
+ * gradient gives the pill depth without turning it into a second primary
+ * button. Applied to both the expanded row and the collapsed rail tile.
+ */
+.nav-active-tint {
+  background-image:
+    radial-gradient(
+      130% 150% at 0% 0%,
+      var(--lumina-nav-active-glow) 0%,
+      rgb(255 255 255 / 0) 62%
+    ),
+    linear-gradient(
+      135deg,
+      var(--lumina-nav-active-from) 0%,
+      var(--lumina-nav-active-to) 100%
+    );
+}
+
+/*
+ * Role pill in the process trace. Reuses the commander pill's treatment
+ * (pale gradient fill, saturated ink, bold 11.5px) but swaps the hue for the
+ * agent's mascot-sampled colour, so only the colour changes between pills.
+ * `data-agent-tone` maps the agent id to its ink; the two light gradient stops
+ * are mixed from that ink.
+ */
+.agent-role-pill {
+  --pill-from: color-mix(in oklch, var(--pill-ink) 18%, white);
+  --pill-to: color-mix(in oklch, var(--pill-ink) 12%, white);
+  --pill-glow: rgb(255 255 255 / 0.72);
+  background-image:
+    radial-gradient(
+      130% 150% at 0% 0%,
+      var(--pill-glow) 0%,
+      rgb(255 255 255 / 0) 62%
+    ),
+    linear-gradient(135deg, var(--pill-from) 0%, var(--pill-to) 100%);
+  border-radius: 9999px;
+  padding: 0.125rem 0.625rem;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--pill-ink);
+}
+
+[data-agent-tone="message"] {
+  --pill-ink: var(--lumina-agent-message);
+}
+[data-agent-tone="link"] {
+  --pill-ink: var(--lumina-agent-link);
+}
+[data-agent-tone="identity"] {
+  --pill-ink: var(--lumina-agent-identity);
+}
+[data-agent-tone="conversation"] {
+  --pill-ink: var(--lumina-agent-conversation);
+}
+[data-agent-tone="job"] {
+  --pill-ink: var(--lumina-agent-job);
+}
+[data-agent-tone="marketplace"] {
+  --pill-ink: var(--lumina-agent-marketplace);
+}
+[data-agent-tone="qris"] {
+  --pill-ink: var(--lumina-agent-qris);
+}
+[data-agent-tone="evidence"] {
+  --pill-ink: var(--lumina-agent-evidence);
+}
+
+/* Sidebar navigation: the tactile 3D hover pill from the Catur UNNES navbar,
+   recoloured brand orange. The lift, layered offset shadow and light sweep are
+   the whole point, so motion is reduced for readers who ask for it. */
+.sidebar-nav-3d {
+  position: relative;
+  overflow: hidden;
+  border: 2px solid transparent;
+  border-radius: 0.7rem;
+  background-color: transparent;
+  transform: translateY(0) rotate(0deg);
+  transition:
+    transform 190ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 170ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
+}
+
+.sidebar-nav-3d::after {
+  content: "";
+  position: absolute;
+  inset: -40% auto -40% -75%;
+  width: 48%;
+  transform: translateX(0) skewX(-22deg);
+  background: linear-gradient(
+    90deg,
+    rgb(255 255 255 / 0) 0%,
+    rgb(255 255 255 / 0.55) 50%,
+    rgb(255 255 255 / 0) 100%
+  );
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 420ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 160ms ease;
+}
+
+.sidebar-nav-3d:hover::after,
+.sidebar-nav-3d:focus-visible::after {
+  opacity: 1;
+  transform: translateX(360%) skewX(-22deg);
+}
+
+.sidebar-nav-3d:hover,
+.sidebar-nav-3d:focus-visible,
+.sidebar-nav-3d--active {
+  border-color: #161616;
+  background-image: linear-gradient(
+    180deg,
+    #ff8a3d 0%,
+    #f05a1a 66%,
+    #c2400f 100%
+  );
+  color: #fff;
+  box-shadow:
+    inset 0 2px 0 rgb(255 255 255 / 0.45),
+    0 3px 0 #7a2508,
+    0 5px 0 #161616;
+}
+
+.sidebar-nav-3d:hover,
+.sidebar-nav-3d:focus-visible {
+  transform: translateY(-3px) rotate(-1deg);
+  outline: none;
+}
+
+.sidebar-nav-3d--active {
+  transform: translateY(-1px);
+}
+
+.sidebar-nav-3d--active:hover,
+.sidebar-nav-3d--active:focus-visible {
+  transform: translateY(-3px) rotate(-1deg);
+}
+
+.sidebar-nav-3d:active {
+  transform: translateY(1px) rotate(0deg);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.25),
+    0 1px 0 #7a2508,
+    0 2px 0 #161616;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-nav-3d,
+  .sidebar-nav-3d::after {
+    transition: none;
+  }
+  .sidebar-nav-3d:hover,
+  .sidebar-nav-3d:focus-visible,
+  .sidebar-nav-3d--active,
+  .sidebar-nav-3d--active:hover,
+  .sidebar-nav-3d--active:focus-visible {
+    transform: none;
+  }
+}
