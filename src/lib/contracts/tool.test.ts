@@ -1,8 +1,85 @@
 import {
+  JOB_SEARCH_TOOL,
+  JobSearchArgsSchema,
   REPORT_TOOL,
   ReportDraftArgsSchema,
   ToolCallSchema,
+  ToolSummaryRequestSchema,
 } from "@/lib/contracts/tool";
+
+describe("JobSearchArgsSchema", () => {
+  it("accepts the minimal call", () => {
+    expect(JobSearchArgsSchema.safeParse({ query: "React" }).success).toBe(
+      true,
+    );
+  });
+
+  it("rejects an unknown key instead of ignoring it", () => {
+    expect(
+      JobSearchArgsSchema.safeParse({ query: "React", message: "x" }).success,
+    ).toBe(false);
+  });
+
+  it("caps the query at 200 characters", () => {
+    expect(
+      JobSearchArgsSchema.safeParse({ query: "a".repeat(201) }).success,
+    ).toBe(false);
+  });
+
+  it("requires a non-empty query", () => {
+    expect(JobSearchArgsSchema.safeParse({ query: "" }).success).toBe(false);
+  });
+
+  it("rejects a non-integer salary", () => {
+    expect(
+      JobSearchArgsSchema.safeParse({ query: "React", salaryMin: 1.5 }).success,
+    ).toBe(false);
+  });
+});
+
+describe("ToolSummaryRequestSchema", () => {
+  const posting = {
+    title: "Frontend Engineer",
+    company: "PT Maju",
+    sentinelStatus: "clean",
+    luminaRisk: "bersih",
+  };
+
+  it("accepts titles, companies, and verdicts", () => {
+    expect(
+      ToolSummaryRequestSchema.safeParse({ count: 1, postings: [posting] })
+        .success,
+    ).toBe(true);
+  });
+
+  it("rejects a description, which must never leave the device", () => {
+    expect(
+      ToolSummaryRequestSchema.safeParse({
+        count: 1,
+        postings: [{ ...posting, description: "kutipan" }],
+      }).success,
+    ).toBe(false);
+  });
+
+  it("rejects more than 20 postings", () => {
+    expect(
+      ToolSummaryRequestSchema.safeParse({
+        count: 21,
+        postings: Array.from({ length: 21 }, () => posting),
+      }).success,
+    ).toBe(false);
+  });
+});
+
+describe("JOB_SEARCH_TOOL", () => {
+  it("names the function and requires only the query", () => {
+    expect(JOB_SEARCH_TOOL.function.name).toBe("job_search");
+    expect(JOB_SEARCH_TOOL.function.parameters.required).toEqual(["query"]);
+    expect(JOB_SEARCH_TOOL.function.parameters.additionalProperties).toBe(
+      false,
+    );
+  });
+});
 
 describe("ReportDraftArgsSchema", () => {
   it("accepts an empty call and a named channel", () => {
@@ -29,36 +106,29 @@ describe("ReportDraftArgsSchema", () => {
 });
 
 describe("ToolCallSchema", () => {
-  it("discriminates the three tools", () => {
+  it("discriminates the two tools", () => {
     expect(
       ToolCallSchema.safeParse({
         id: "1",
-        name: "report_draft",
-        arguments: { channel: "iasc" },
+        name: "job_search",
+        arguments: { query: "React" },
       }).success,
     ).toBe(true);
     expect(
       ToolCallSchema.safeParse({
         id: "2",
-        name: "check_link",
-        arguments: { url: "https://example.com" },
-      }).success,
-    ).toBe(true);
-    expect(
-      ToolCallSchema.safeParse({
-        id: "3",
-        name: "ask_link_check",
-        arguments: { url: "https://example.com" },
+        name: "report_draft",
+        arguments: { channel: "iasc" },
       }).success,
     ).toBe(true);
   });
 
-  it("rejects a report call carrying link arguments", () => {
+  it("rejects a report call carrying job-search arguments", () => {
     expect(
       ToolCallSchema.safeParse({
-        id: "4",
+        id: "3",
         name: "report_draft",
-        arguments: { url: "https://example.com" },
+        arguments: { query: "React" },
       }).success,
     ).toBe(false);
   });

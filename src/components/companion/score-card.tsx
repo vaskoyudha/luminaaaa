@@ -11,6 +11,7 @@ import {
 import { motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import * as React from "react";
+import { VerdictEmblemArt } from "@/components/companion/agent-illustrations";
 import { AGENT_SEQUENCE } from "@/components/companion/agents";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import {
@@ -27,7 +28,7 @@ import { modusFor } from "@/lib/modus";
 import { cn } from "@/lib/utils";
 
 /**
- * ScoreCard — 3D retro-comic verdict hero with animated risk gauge.
+ * ScoreCard — 3D retro-comic verdict hero with precision-centered animated risk gauge.
  *
  * Colour comes strictly from the risk band (never from raw numbers), and the
  * two honesty rules remain intact:
@@ -36,7 +37,6 @@ import { cn } from "@/lib/utils";
  */
 
 interface RiskTheme {
-  topStrip: string;
   headerBg: string;
   headerTitleClass: string;
   stageBg: string;
@@ -50,7 +50,6 @@ interface RiskTheme {
 
 const RISK_THEME: Record<Risk, RiskTheme> = {
   bersih: {
-    topStrip: "comic-checker-strip",
     headerBg: "comic-halftone-emerald",
     headerTitleClass: "comic-3d-header-white",
     stageBg: "bg-[#f2fdf6]",
@@ -62,7 +61,6 @@ const RISK_THEME: Record<Risk, RiskTheme> = {
     badgeIcon: "safe",
   },
   rendah: {
-    topStrip: "comic-checker-strip",
     headerBg: "comic-halftone-emerald",
     headerTitleClass: "comic-3d-header-white",
     stageBg: "bg-[#f2fdf6]",
@@ -74,7 +72,6 @@ const RISK_THEME: Record<Risk, RiskTheme> = {
     badgeIcon: "safe",
   },
   mencurigakan: {
-    topStrip: "comic-hazard-strip",
     headerBg: "comic-halftone-amber",
     headerTitleClass: "comic-3d-header-gold",
     stageBg: "bg-[#fffbeb]",
@@ -86,7 +83,6 @@ const RISK_THEME: Record<Risk, RiskTheme> = {
     badgeIcon: "warn",
   },
   tinggi: {
-    topStrip: "comic-hazard-strip",
     headerBg: "comic-halftone-crimson",
     headerTitleClass: "comic-3d-header-white",
     stageBg: "bg-[#fff5f3]",
@@ -100,7 +96,6 @@ const RISK_THEME: Record<Risk, RiskTheme> = {
 };
 
 const CLEAN_THEME: RiskTheme = {
-  topStrip: "comic-checker-strip",
   headerBg: "comic-halftone-slate",
   headerTitleClass: "comic-3d-header-white",
   stageBg: "bg-[#fcf6e8]",
@@ -121,7 +116,13 @@ const STAGE_NOTE: Record<StageStatus, string> = {
   gagal: "gagal",
 };
 
-/** Animated 3D semicircular comic speedometer gauge (0–100). */
+/**
+ * Animated 3D semicircular comic speedometer gauge (0–100).
+ *
+ * The pointer needle rotates inside a parent `<g transform="translate(cx, cy)">`
+ * around local origin `(0, 0)`, locking its base mathematically dead-center on
+ * the golden hub circle at every angle (`-90°` to `+90°`) across all browsers.
+ */
 function RiskGauge3D({
   score,
   theme,
@@ -155,13 +156,21 @@ function RiskGauge3D({
     return () => cancelAnimationFrame(frame);
   }, [clamped, reduced]);
 
-  // Semicircle geometry: center (110, 108), radius 78
-  // Arc length = pi * 78 ≈ 245.04
+  // Semicircle geometry: exact center (110, 108), radius 78
   const radius = 78;
   const cx = 110;
   const cy = 108;
   const arcPath = `M ${cx - radius} ${cy} A ${radius} ${radius} 0 0 1 ${cx + radius} ${cy}`;
+  // 0 → -90° (pointing straight left), 50 → 0° (straight up), 100 → +90° (straight right)
   const needleAngle = -90 + (clamped / 100) * 180;
+  const needleTransition = reduced
+    ? { duration: 0 }
+    : {
+        type: "spring" as const,
+        stiffness: 112,
+        damping: 14,
+        mass: 0.9,
+      };
 
   const ticks = [0, 25, 50, 75, 100];
 
@@ -270,7 +279,7 @@ function RiskGauge3D({
           />
         )}
 
-        {/* Crisp tick marks & mini labels */}
+        {/* Crisp radial tick marks */}
         {ticks.map((value) => {
           const deg = -180 + (value / 100) * 180;
           const rad = (deg * Math.PI) / 180;
@@ -295,47 +304,66 @@ function RiskGauge3D({
           );
         })}
 
-        {/* Animated 3D comic pointer needle */}
-        <motion.g
-          style={{ originX: `${cx}px`, originY: `${cy}px` }}
-          initial={reduced ? { rotate: needleAngle } : { rotate: -90 }}
-          animate={{ rotate: needleAngle }}
-          transition={
-            reduced
-              ? { duration: 0 }
-              : {
-                  type: "spring",
-                  stiffness: 110,
-                  damping: 14,
-                  mass: 0.9,
-                }
-          }
-        >
-          {/* Needle 3D shadow */}
-          <polygon
-            points={`${cx - 5},${cy} ${cx + 5},${cy} ${cx},${cy - 62}`}
-            fill="#181412"
-            transform="translate(2.5, 2.5)"
-            opacity={0.35}
-          />
-          {/* Needle body */}
-          <polygon
-            points={`${cx - 5},${cy} ${cx + 5},${cy} ${cx},${cy - 62}`}
-            fill={theme.needleFill}
-            stroke="#181412"
-            strokeWidth={2.2}
-            strokeLinejoin="round"
-          />
-        </motion.g>
+        {/* Synchronized 3D drop shadow of pointer needle (separate pivot so it never skews center) */}
+        <g transform={`translate(${cx + 2.5}, ${cy + 2.5})`}>
+          <motion.g
+            style={{ transformOrigin: "0px 0px" }}
+            initial={reduced ? { rotate: needleAngle } : { rotate: -90 }}
+            animate={{ rotate: needleAngle }}
+            transition={needleTransition}
+          >
+            <polygon
+              points="-5.5,6 5.5,6 1.2,-62 0,-66 -1.2,-62"
+              fill="#181412"
+              opacity={0.28}
+            />
+          </motion.g>
+        </g>
 
-        {/* Center ink hub */}
+        {/* Precision-centered 3D comic pointer needle locked to exact hub (cx, cy) */}
+        <g data-gauge-needle-pivot transform={`translate(${cx}, ${cy})`}>
+          <motion.g
+            style={{ transformOrigin: "0px 0px" }}
+            initial={reduced ? { rotate: needleAngle } : { rotate: -90 }}
+            animate={{ rotate: needleAngle }}
+            transition={needleTransition}
+          >
+            <polygon
+              points="-5.5,6 5.5,6 1.2,-62 0,-66 -1.2,-62"
+              fill={theme.needleFill}
+              stroke="#181412"
+              strokeWidth={2.2}
+              strokeLinejoin="round"
+            />
+            <line
+              x1={0}
+              y1={-6}
+              x2={0}
+              y2={-52}
+              stroke="#ffffff"
+              strokeWidth={1.6}
+              strokeLinecap="round"
+              opacity={0.55}
+            />
+          </motion.g>
+        </g>
+
+        {/* Layered comic center ink hub dead-center at (cx, cy) */}
+        <circle cx={cx + 2} cy={cy + 2} r={12} fill="#181412" opacity={0.26} />
         <circle
           cx={cx}
           cy={cy}
-          r={11}
+          r={11.5}
           fill="#ffd426"
           stroke="#181412"
           strokeWidth={3}
+        />
+        <circle
+          cx={cx - 3.2}
+          cy={cy - 3.2}
+          r={2.2}
+          fill="#fffdf9"
+          opacity={0.85}
         />
         <circle cx={cx} cy={cy} r={4} fill="#181412" />
 
@@ -392,7 +420,7 @@ function SecondOpinion({
   engineScore: number;
 }) {
   return (
-    <section className="rounded-[14px] border-2 border-[#181412] bg-[#fffaf0] p-3.5 shadow-[3px_3px_0_#181412]">
+    <section className="rounded-[16px] border border-[#181412]/20 bg-[#fffaf0] p-4">
       <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
         <h3 className="font-black text-[#9a4a08] text-xs uppercase tracking-wider">
           Opini kedua
@@ -401,7 +429,7 @@ function SecondOpinion({
           {opinion.score}
           <span className="font-bold text-[#5c534c] text-xs">/100</span>
         </p>
-        <span className="rounded-[6px] border-2 border-[#181412] bg-[#ffd426] px-2 py-0.5 font-black text-[11px] text-[#181412]">
+        <span className="rounded-[6px] border-[1.5px] border-[#181412] bg-[#ffd426] px-2 py-0.5 font-black text-[11px] text-[#181412]">
           Perlu ditinjau
         </span>
         <span className="font-semibold text-[#5c534c] text-xs">
@@ -411,11 +439,11 @@ function SecondOpinion({
       <p className="mt-2 text-[13.5px] leading-relaxed text-[#181412]">
         {opinion.rationale}
       </p>
-      <ul className="mt-2.5 flex flex-col gap-2">
+      <ul className="mt-2.5 flex flex-col divide-y divide-[#181412]/10 border-[#181412]/12 border-t border-dashed pt-1">
         {opinion.signals.map((signal) => (
           <li
             key={`${signal.label}-${signal.quote}`}
-            className="rounded-[10px] border-2 border-[#181412]/15 bg-white px-3 py-2"
+            className="py-2 first:pt-1.5 last:pb-0.5"
           >
             <p className="font-bold text-[13px] text-[#181412]">
               {signal.label}
@@ -426,12 +454,14 @@ function SecondOpinion({
                 </span>
               ) : null}
             </p>
-            <p className="mt-0.5 text-[#5c534c] text-xs">“{signal.quote}”</p>
+            <p className="mt-0.5 text-[#5c534c] text-xs italic">
+              “{signal.quote}”
+            </p>
           </li>
         ))}
       </ul>
       {opinion.advice.length > 0 ? (
-        <ol className="mt-2.5 flex flex-col gap-1.5">
+        <ol className="mt-3 flex flex-col gap-1.5 border-[#181412]/12 border-t border-dashed pt-2.5">
           {opinion.advice.map((step, index) => (
             <li key={step} className="flex items-start gap-2 text-[13px]">
               <span className="comic-num-tile mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-[6px] bg-[#ffd426] font-mono text-[10px] font-black text-[#181412] tabular-nums">
@@ -495,330 +525,362 @@ export function ScoreCard({
       initial={reduced ? false : { opacity: 0, y: 12, scale: 0.985 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-      className={cn("comic-card overflow-hidden bg-[#fffdf9]", className)}
+      className={cn("relative pt-3.5", className)}
     >
-      {/* Top comic hazard / checkered accent ribbon */}
-      <div aria-hidden className={cn("h-2.5 w-full", theme.topStrip)} />
+      {/* Centered top-edge riveted golden heading plaque (zero repetitive checkered bar) */}
+      <div className="pointer-events-none relative z-20 -mb-3.5 flex justify-center px-3">
+        <span className="comic-sticker pointer-events-auto inline-flex items-center gap-2 rounded-full bg-gradient-to-b from-[#ffeb5e] via-[#ffd426] to-[#f0b100] px-5 py-1 font-black text-[#181412] text-[10.5px] uppercase tracking-[0.12em]">
+          <span
+            aria-hidden
+            className="size-1.5 shrink-0 rounded-full border-[1.5px] border-[#181412] bg-white"
+          />
+          {theme.badgeIcon === "alert" ? (
+            <ShieldAlert
+              aria-hidden
+              className="size-3.5 shrink-0 text-[#d92d20]"
+            />
+          ) : theme.badgeIcon === "warn" ? (
+            <TriangleAlert
+              aria-hidden
+              className="size-3.5 shrink-0 text-[#b45309]"
+            />
+          ) : (
+            <ShieldCheck
+              aria-hidden
+              className="size-3.5 shrink-0 text-[#149e58]"
+            />
+          )}
+          <span>{clean ? "HASIL PEMERIKSAAN" : "VONIS RISIKO LUMINA"}</span>
+          <span
+            aria-hidden
+            className="size-1.5 shrink-0 rounded-full border-[1.5px] border-[#181412] bg-white"
+          />
+        </span>
+      </div>
 
-      {/* Halftone Verdict Banner */}
-      <div
-        className={cn(
-          "border-[#181412] border-b-2 px-4 py-2.5 sm:px-5",
-          theme.headerBg,
-        )}
-      >
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            {theme.badgeIcon === "alert" ? (
-              <ShieldAlert
-                aria-hidden
-                className="size-4 shrink-0 text-[#ffd426] drop-shadow-[1px_1px_0_#181412]"
-              />
-            ) : theme.badgeIcon === "warn" ? (
-              <TriangleAlert
-                aria-hidden
-                className="size-4 shrink-0 text-[#181412]"
-              />
-            ) : (
-              <ShieldCheck
-                aria-hidden
-                className="size-4 shrink-0 text-[#ffd426] drop-shadow-[1px_1px_0_#181412]"
-              />
-            )}
+      <div className="comic-card overflow-hidden bg-[#fffdf9]">
+        {/* Halftone Verdict Banner with corner rivets */}
+        <div
+          className={cn(
+            "relative border-[#181412] border-b-2 px-4 pt-6 pb-3 sm:px-5",
+            theme.headerBg,
+          )}
+        >
+          <span
+            aria-hidden
+            className="comic-rivet absolute top-2.5 left-3 hidden sm:block"
+          />
+          <span
+            aria-hidden
+            className="comic-rivet absolute top-2.5 right-3 hidden sm:block"
+          />
+
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <span
               className={cn(
-                "font-black text-[13px] tracking-wide uppercase",
+                "font-black text-[12.5px] tracking-wide uppercase",
                 theme.headerTitleClass,
               )}
             >
-              {clean ? "HASIL PEMERIKSAAN" : "VONIS RISIKO LUMINA"}
+              {clean
+                ? "Belum ada sinyal berisiko"
+                : `Tingkat risiko · ${RISK_LABEL[result.risk]}`}
             </span>
-          </div>
-
-          {modus && !clean ? (
-            <span className="inline-flex items-center gap-1 rounded-[8px] border-2 border-[#181412] bg-[#fffdf9] px-2.5 py-0.5 font-mono text-[11px] font-black text-[#181412] shadow-[2px_2px_0_#181412]">
-              <Sparkles aria-hidden className="size-3 text-[#f04c2c]" />
-              Modus #{String(modus.no).padStart(2, "0")}
-            </span>
-          ) : null}
-        </div>
-      </div>
-
-      {/* Main 3D Gauge + Verdict Hero Stage */}
-      <div
-        className={cn(
-          "border-[#181412] border-b-2 px-4 py-4 sm:px-5 sm:py-5",
-          theme.stageBg,
-        )}
-      >
-        <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-center sm:gap-6">
-          <RiskGauge3D score={result.score} theme={theme} reduced={reduced} />
-
-          <div className="flex min-w-0 flex-1 flex-col items-center text-center sm:items-start sm:text-left">
-            {/* Accessible exact score + Comic Risk Stamp */}
-            <div className="flex flex-wrap items-center justify-center gap-2.5 sm:justify-start">
-              <p className="sr-only">
-                {result.score}
-                <span>/100</span>
-              </p>
-              <span
-                className={cn(
-                  "inline-flex -rotate-1 items-center rounded-[10px] border-2 border-[#181412] px-3 py-1 font-black text-[12.5px] uppercase tracking-wide shadow-[2.5px_2.5px_0_#181412]",
-                  theme.stampBg,
-                  theme.stampText,
-                )}
-              >
-                {clean ? "Belum dikenali" : RISK_LABEL[result.risk]}
-              </span>
-
-              {findings.length > 0 ? (
-                <span className="font-mono text-[11.5px] font-extrabold text-[#5c534c] tabular-nums">
-                  {findings.length} sinyal terdeteksi
-                </span>
-              ) : null}
-            </div>
 
             {modus && !clean ? (
-              <h2 className="mt-2.5 text-balance font-black text-[19px] leading-snug text-[#181412] sm:text-[21px]">
-                {modus.nama}
-              </h2>
-            ) : clean ? (
-              <h2 className="mt-2.5 text-balance font-black text-[17px] leading-snug text-[#181412]">
-                Belum ada pola penipuan yang cocok
-              </h2>
+              <span className="inline-flex items-center gap-1 rounded-[8px] border-2 border-[#181412] bg-[#fffdf9] px-2.5 py-0.5 font-mono text-[11px] font-black text-[#181412] shadow-[2px_2px_0_#181412]">
+                <Sparkles aria-hidden className="size-3 text-[#f04c2c]" />
+                Modus #{String(modus.no).padStart(2, "0")}
+              </span>
             ) : null}
+          </div>
+        </div>
 
-            {topSignal && !clean ? (
-              <p className="mt-1.5 text-[13px] leading-relaxed text-[#3d3530]">
-                <strong className="font-extrabold text-[#181412]">
-                  Sinyal terkuat:
-                </strong>{" "}
-                {topSignal.label}
-                {topSignal.evidence ? (
-                  <span className="text-[#5c534c]">
-                    {" "}
-                    — “{topSignal.evidence}”
+        {/* Main 3D Gauge + Verdict Hero Stage */}
+        <div
+          className={cn(
+            "border-[#181412] border-b-2 px-4 py-4 sm:px-5 sm:py-5",
+            theme.stageBg,
+          )}
+        >
+          <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-center sm:gap-6">
+            <RiskGauge3D score={result.score} theme={theme} reduced={reduced} />
+
+            <div className="flex min-w-0 flex-1 flex-col items-center text-center sm:items-start sm:text-left">
+              {/* Accessible exact score + Comic Risk Stamp + Animated SVG Verdict Emblem */}
+              <div className="flex flex-wrap items-center justify-center gap-2.5 sm:justify-start">
+                <p className="sr-only">
+                  {result.score}
+                  <span>/100</span>
+                </p>
+                <VerdictEmblemArt
+                  kind={theme.badgeIcon}
+                  className="size-10 shrink-0"
+                />
+                <span
+                  className={cn(
+                    "inline-flex -rotate-1 items-center rounded-[10px] border-2 border-[#181412] px-3 py-1 font-black text-[12.5px] uppercase tracking-wide shadow-[2.5px_2.5px_0_#181412]",
+                    theme.stampBg,
+                    theme.stampText,
+                  )}
+                >
+                  {clean ? "Belum dikenali" : RISK_LABEL[result.risk]}
+                </span>
+
+                {findings.length > 0 ? (
+                  <span className="font-mono text-[11.5px] font-extrabold text-[#5c534c] tabular-nums">
+                    {findings.length} sinyal terdeteksi
                   </span>
                 ) : null}
-              </p>
+              </div>
+
+              {modus && !clean ? (
+                <h2 className="mt-2.5 text-balance font-black text-[19px] leading-snug text-[#181412] sm:text-[21px]">
+                  {modus.nama}
+                </h2>
+              ) : clean ? (
+                <h2 className="mt-2.5 text-balance font-black text-[17px] leading-snug text-[#181412]">
+                  Belum ada pola penipuan yang cocok
+                </h2>
+              ) : null}
+
+              {topSignal && !clean ? (
+                <p className="mt-1.5 text-[13px] leading-relaxed text-[#3d3530]">
+                  <strong className="font-extrabold text-[#181412]">
+                    Sinyal terkuat:
+                  </strong>{" "}
+                  {topSignal.label}
+                  {topSignal.evidence ? (
+                    <span className="text-[#5c534c]">
+                      {" "}
+                      — “{topSignal.evidence}”
+                    </span>
+                  ) : null}
+                </p>
+              ) : null}
+
+              {review ? (
+                <div className="mt-3 flex flex-wrap items-center gap-2 rounded-[10px] border border-[#181412]/25 bg-[#fffaf0] px-3 py-1.5">
+                  <span className="font-extrabold text-[11px] text-[#9a4a08] uppercase tracking-wide">
+                    Opini kedua
+                  </span>
+                  <p className="tabular font-black text-[#d97706] text-base">
+                    {review.score}
+                    <span className="font-bold text-[#5c534c] text-xs">
+                      /100
+                    </span>
+                  </p>
+                  <span className="rounded-[5px] border border-[#181412] bg-[#ffd426] px-1.5 py-0.5 font-black text-[10px] text-[#181412]">
+                    Perlu ditinjau
+                  </span>
+                </div>
+              ) : null}
+
+              {result.hardOverride ? (
+                <p className="mt-2.5 flex items-start gap-1.5 rounded-[10px] bg-[#fee2e2] px-3 py-2 text-left font-bold text-[#991b1b] text-xs leading-snug">
+                  <TriangleAlert
+                    aria-hidden
+                    className="mt-0.5 size-3.5 shrink-0"
+                  />
+                  <span>
+                    Indikator keras — permintaan OTP/PIN/password otomatis
+                    berisiko tinggi, apa pun skornya.
+                  </span>
+                </p>
+              ) : null}
+
+              {result.source === "consensus" ? (
+                <p className="mt-2 text-[#5c534c] text-xs font-semibold">
+                  Dinilai Lumina dari konsensus{" "}
+                  {result.consensus?.agents.length ?? 0} agen
+                  {result.baselineScore !== undefined &&
+                  result.baselineScore !== result.score
+                    ? ` · Engine ${result.baselineScore} · akhir ${result.score}`
+                    : ""}
+                </p>
+              ) : null}
+            </div>
+          </div>
+        </div>
+
+        {/* Optional Extended Details (non-compact standalone mode) */}
+        {(!compact ||
+          review ||
+          (modus && !clean && showLinks) ||
+          (result.risk === "tinggi" && showEscalation)) && (
+          <div className="flex flex-col gap-4 px-4 py-4 sm:px-5">
+            {!compact ? (
+              clean ? (
+                <section>
+                  <h3 className="font-black text-[#5c534c] text-xs uppercase tracking-wider">
+                    Hasil
+                  </h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-[#181412]">
+                    {review
+                      ? `Aturan deterministik tidak menemukan pola, tetapi opini kedua menemukan indikasi tambahan. Skor engine tetap ${result.score}; ini sinyal untuk ditinjau, bukan bukti pesan aman.`
+                      : "Tidak ada pola penipuan yang cocok pada pesan ini. Skor 0 berarti aturan tidak mengenali polanya, bukan bukti pesan aman."}
+                  </p>
+                  <p className="mt-1 text-[#5c534c] text-xs leading-snug">
+                    Kalau pesan meminta uang, OTP, atau data pribadi, verifikasi
+                    lewat kanal resmi yang kamu ketik sendiri.
+                  </p>
+                </section>
+              ) : (
+                <>
+                  <section>
+                    <h3 className="font-black text-[#5c534c] text-xs uppercase tracking-wider">
+                      Kenapa
+                    </h3>
+                    <ul className="mt-2 flex flex-col divide-y divide-[#181412]/10 border-[#181412]/12 border-t border-dashed">
+                      {findings.map((signal, index) => (
+                        <li
+                          key={`${signal.label}-${signal.evidence}`}
+                          className="py-2.5 first:pt-2 last:pb-0.5"
+                          style={{
+                            animationDelay: `${Math.min(index, 8) * 35}ms`,
+                          }}
+                        >
+                          <div className="flex flex-wrap items-center gap-2">
+                            <p className="font-bold text-sm text-[#181412]">
+                              {signal.label}
+                            </p>
+                            {signal.source === "consensus" ? (
+                              <span className="rounded-[5px] border border-[#181412] bg-[#ffd426] px-1.5 py-0.5 font-extrabold text-[10px] text-[#181412]">
+                                konsensus agen
+                              </span>
+                            ) : null}
+                          </div>
+                          {signal.evidence ? (
+                            <p className="mt-1 text-[#5c534c] text-xs">
+                              Kutipan:{" "}
+                              <span className="font-semibold text-[#181412]">
+                                “{signal.evidence}”
+                              </span>
+                            </p>
+                          ) : null}
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+
+                  <section>
+                    <h3 className="font-black text-[#5c534c] text-xs uppercase tracking-wider">
+                      Yang perlu dilakukan
+                    </h3>
+                    <ol className="mt-2 flex flex-col gap-1.5">
+                      {result.advice.map((step, index) => (
+                        <li
+                          key={step}
+                          className="flex items-start gap-2 text-sm"
+                        >
+                          <span className="comic-num-tile mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-[6px] bg-[#ffd426] font-mono text-[10px] font-black text-[#181412] tabular-nums">
+                            {index + 1}
+                          </span>
+                          <span className="text-[#181412]">{step}</span>
+                        </li>
+                      ))}
+                    </ol>
+                  </section>
+                </>
+              )
             ) : null}
 
             {review ? (
-              <div className="mt-3 flex flex-wrap items-center gap-2 rounded-[10px] border-2 border-[#181412] bg-[#fffaf0] px-3 py-1.5 shadow-[2px_2px_0_#181412]">
-                <span className="font-extrabold text-[11px] text-[#9a4a08] uppercase tracking-wide">
-                  Opini kedua
-                </span>
-                <p className="tabular font-black text-[#d97706] text-base">
-                  {review.score}
-                  <span className="font-bold text-[#5c534c] text-xs">/100</span>
+              <SecondOpinion opinion={review} engineScore={result.score} />
+            ) : null}
+
+            {trace && !compact ? (
+              <section>
+                <h3 className="font-black text-[#5c534c] text-xs uppercase tracking-wider">
+                  Yang diperiksa
+                </h3>
+                <ul className="mt-2 flex flex-col gap-1">
+                  {AGENT_SEQUENCE.map((agent) => {
+                    const stage = stageById.get(agent);
+                    const status = stage?.status ?? "menunggu";
+                    return (
+                      <li
+                        key={agent}
+                        className="flex items-baseline justify-between gap-3 text-xs"
+                      >
+                        <span className="font-semibold text-[#181412]">
+                          {STAGE_LABEL[agent].label}
+                        </span>
+                        <span className="shrink-0 text-[#5c534c]">
+                          {STAGE_NOTE[status]}
+                          {stage?.note ? ` — ${stage.note}` : ""}
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+                <p className="tabular mt-2 font-semibold text-[#5c534c] text-xs">
+                  {inspected} dari {AGENT_SEQUENCE.length} agen benar-benar
+                  memeriksa pesan ini
                 </p>
-                <span className="rounded-[5px] border border-[#181412] bg-[#ffd426] px-1.5 py-0.5 font-black text-[10px] text-[#181412]">
-                  Perlu ditinjau
-                </span>
+              </section>
+            ) : null}
+
+            {modus && !clean && showLinks ? (
+              <div className="flex flex-wrap gap-2.5">
+                <Link
+                  href={`/belajar/${modus.no}`}
+                  data-pressable
+                  className="group inline-flex min-h-10 items-center gap-1.5 rounded-[10px] border-2 border-[#181412] bg-[#1f64eb] px-3.5 py-2 font-black text-white text-sm shadow-[2.5px_2.5px_0_#181412] transition-transform hover:-translate-y-0.5"
+                >
+                  Pelajari pola ini
+                  <ArrowRight
+                    aria-hidden
+                    className="size-3.5 transition-transform group-hover:translate-x-0.5"
+                  />
+                </Link>
+                {modus.scenarioId ? (
+                  <Link
+                    href={`/simulasi/${modus.scenarioId}`}
+                    data-pressable
+                    className="inline-flex min-h-10 items-center gap-1.5 rounded-[10px] border-2 border-[#181412] bg-[#149e58] px-3.5 py-2 font-black text-white text-sm shadow-[2.5px_2.5px_0_#181412] transition-transform hover:-translate-y-0.5"
+                  >
+                    Coba simulasi
+                  </Link>
+                ) : null}
               </div>
             ) : null}
 
-            {result.hardOverride ? (
-              <p className="mt-2.5 flex items-start gap-1.5 rounded-[10px] border-2 border-[#181412] bg-[#fee2e2] px-3 py-2 text-left font-bold text-[#991b1b] text-xs leading-snug">
-                <TriangleAlert
-                  aria-hidden
-                  className="mt-0.5 size-3.5 shrink-0"
-                />
-                <span>
-                  Indikator keras — permintaan OTP/PIN/password otomatis
-                  berisiko tinggi, apa pun skornya.
-                </span>
-              </p>
-            ) : null}
-
-            {result.source === "consensus" ? (
-              <p className="mt-2 text-[#5c534c] text-xs font-semibold">
-                Dinilai Lumina dari konsensus{" "}
-                {result.consensus?.agents.length ?? 0} agen
-                {result.baselineScore !== undefined &&
-                result.baselineScore !== result.score
-                  ? ` · Engine ${result.baselineScore} · akhir ${result.score}`
-                  : ""}
-              </p>
+            {result.risk === "tinggi" && showEscalation ? (
+              <Alert
+                variant="destructive"
+                className="border-2 border-[#181412] bg-[#fff5f2]"
+              >
+                <TriangleAlert aria-hidden />
+                <AlertTitle className="font-black text-[#991b1b]">
+                  Ini sedang terjadi?
+                </AlertTitle>
+                <AlertDescription className="text-[#3d3530]">
+                  Kalau uang sudah terkirim atau OTP sudah diberikan, hentikan
+                  komunikasi dan segera hubungi bank atau penyedia akun melalui
+                  kanal resmi dari perangkat lain yang aman.
+                </AlertDescription>
+              </Alert>
             ) : null}
           </div>
-        </div>
-      </div>
+        )}
 
-      {/* Optional Extended Details (non-compact standalone mode) */}
-      {(!compact ||
-        review ||
-        (modus && !clean && showLinks) ||
-        (result.risk === "tinggi" && showEscalation)) && (
-        <div className="flex flex-col gap-4 px-4 py-4 sm:px-5">
-          {!compact ? (
-            clean ? (
-              <section>
-                <h3 className="font-black text-[#5c534c] text-xs uppercase tracking-wider">
-                  Hasil
-                </h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-[#181412]">
-                  {review
-                    ? `Aturan deterministik tidak menemukan pola, tetapi opini kedua menemukan indikasi tambahan. Skor engine tetap ${result.score}; ini sinyal untuk ditinjau, bukan bukti pesan aman.`
-                    : "Tidak ada pola penipuan yang cocok pada pesan ini. Skor 0 berarti aturan tidak mengenali polanya, bukan bukti pesan aman."}
-                </p>
-                <p className="mt-1 text-[#5c534c] text-xs leading-snug">
-                  Kalau pesan meminta uang, OTP, atau data pribadi, verifikasi
-                  lewat kanal resmi yang kamu ketik sendiri.
-                </p>
-              </section>
-            ) : (
-              <>
-                <section>
-                  <h3 className="font-black text-[#5c534c] text-xs uppercase tracking-wider">
-                    Kenapa
-                  </h3>
-                  <ul className="mt-2 flex flex-col gap-2">
-                    {findings.map((signal, index) => (
-                      <li
-                        key={`${signal.label}-${signal.evidence}`}
-                        className="rounded-[10px] border-2 border-[#181412]/15 bg-[#fcf6e8] px-3 py-2"
-                        style={{
-                          animationDelay: `${Math.min(index, 8) * 35}ms`,
-                        }}
-                      >
-                        <div className="flex flex-wrap items-center gap-2">
-                          <p className="font-bold text-sm text-[#181412]">
-                            {signal.label}
-                          </p>
-                          {signal.source === "consensus" ? (
-                            <span className="rounded-[5px] border border-[#181412] bg-[#ffd426] px-1.5 py-0.5 font-extrabold text-[10px] text-[#181412]">
-                              konsensus agen
-                            </span>
-                          ) : null}
-                        </div>
-                        {signal.evidence ? (
-                          <p className="mt-1 text-[#5c534c] text-xs">
-                            Kutipan:{" "}
-                            <span className="font-semibold text-[#181412]">
-                              “{signal.evidence}”
-                            </span>
-                          </p>
-                        ) : null}
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-
-                <section>
-                  <h3 className="font-black text-[#5c534c] text-xs uppercase tracking-wider">
-                    Yang perlu dilakukan
-                  </h3>
-                  <ol className="mt-2 flex flex-col gap-1.5">
-                    {result.advice.map((step, index) => (
-                      <li key={step} className="flex items-start gap-2 text-sm">
-                        <span className="comic-num-tile mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-[6px] bg-[#ffd426] font-mono text-[10px] font-black text-[#181412] tabular-nums">
-                          {index + 1}
-                        </span>
-                        <span className="text-[#181412]">{step}</span>
-                      </li>
-                    ))}
-                  </ol>
-                </section>
-              </>
-            )
-          ) : null}
-
-          {review ? (
-            <SecondOpinion opinion={review} engineScore={result.score} />
-          ) : null}
-
-          {trace && !compact ? (
-            <section>
-              <h3 className="font-black text-[#5c534c] text-xs uppercase tracking-wider">
-                Yang diperiksa
-              </h3>
-              <ul className="mt-2 flex flex-col gap-1">
-                {AGENT_SEQUENCE.map((agent) => {
-                  const stage = stageById.get(agent);
-                  const status = stage?.status ?? "menunggu";
-                  return (
-                    <li
-                      key={agent}
-                      className="flex items-baseline justify-between gap-3 text-xs"
-                    >
-                      <span className="font-semibold text-[#181412]">
-                        {STAGE_LABEL[agent].label}
-                      </span>
-                      <span className="shrink-0 text-[#5c534c]">
-                        {STAGE_NOTE[status]}
-                        {stage?.note ? ` — ${stage.note}` : ""}
-                      </span>
-                    </li>
-                  );
-                })}
-              </ul>
-              <p className="tabular mt-2 font-semibold text-[#5c534c] text-xs">
-                {inspected} dari {AGENT_SEQUENCE.length} agen benar-benar
-                memeriksa pesan ini
-              </p>
-            </section>
-          ) : null}
-
-          {modus && !clean && showLinks ? (
-            <div className="flex flex-wrap gap-2.5">
-              <Link
-                href={`/belajar/${modus.no}`}
-                data-pressable
-                className="group inline-flex min-h-10 items-center gap-1.5 rounded-[10px] border-2 border-[#181412] bg-[#1f64eb] px-3.5 py-2 font-black text-white text-sm shadow-[2.5px_2.5px_0_#181412] transition-transform hover:-translate-y-0.5"
-              >
-                Pelajari pola ini
-                <ArrowRight
-                  aria-hidden
-                  className="size-3.5 transition-transform group-hover:translate-x-0.5"
-                />
-              </Link>
-              {modus.scenarioId ? (
-                <Link
-                  href={`/simulasi/${modus.scenarioId}`}
-                  data-pressable
-                  className="inline-flex min-h-10 items-center gap-1.5 rounded-[10px] border-2 border-[#181412] bg-[#149e58] px-3.5 py-2 font-black text-white text-sm shadow-[2.5px_2.5px_0_#181412] transition-transform hover:-translate-y-0.5"
-                >
-                  Coba simulasi
-                </Link>
-              ) : null}
-            </div>
-          ) : null}
-
-          {result.risk === "tinggi" && showEscalation ? (
-            <Alert
-              variant="destructive"
-              className="border-2 border-[#181412] bg-[#fff5f2]"
-            >
-              <TriangleAlert aria-hidden />
-              <AlertTitle className="font-black text-[#991b1b]">
-                Ini sedang terjadi?
-              </AlertTitle>
-              <AlertDescription className="text-[#3d3530]">
-                Kalau uang sudah terkirim atau OTP sudah diberikan, hentikan
-                komunikasi dan segera hubungi bank atau penyedia akun melalui
-                kanal resmi dari perangkat lain yang aman.
-              </AlertDescription>
-            </Alert>
+        {/* Clean Unboxed Trust Footer — zero pill clutter */}
+        <div className="flex flex-wrap items-center justify-between gap-2 border-[#181412]/15 border-t-2 bg-[#fcf6e8] px-4 py-2.5 text-[11.5px] font-bold text-[#5c534c] sm:px-5">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <Cpu aria-hidden className="size-3.5 shrink-0 text-[#149e58]" />
+            <span className="text-[#181412]">Deterministik</span>
+            <span aria-hidden className="text-[#181412]/35">
+              ·
+            </span>
+            <span>Skor dihitung di perangkat</span>
+          </div>
+          {!clean && result.score >= 70 ? (
+            <span className="font-extrabold text-[#b91c1c]">
+              Jeda 10 detik sebelum bertindak
+            </span>
           ) : null}
         </div>
-      )}
-
-      {/* Clean Unboxed Trust Footer — zero pill clutter */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-[#181412]/15 border-t-2 bg-[#fcf6e8] px-4 py-2.5 text-[11.5px] font-bold text-[#5c534c] sm:px-5">
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <Cpu aria-hidden className="size-3.5 shrink-0 text-[#149e58]" />
-          <span className="text-[#181412]">Deterministik</span>
-          <span aria-hidden className="text-[#181412]/35">
-            ·
-          </span>
-          <span>Skor dihitung di perangkat</span>
-        </div>
-        {!clean && result.score >= 70 ? (
-          <span className="font-extrabold text-[#b91c1c]">
-            Jeda 10 detik sebelum bertindak
-          </span>
-        ) : null}
       </div>
     </motion.section>
   );

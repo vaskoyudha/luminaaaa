@@ -552,12 +552,13 @@ function AgentNode({
         }}
         whileTap={reducedMotion ? undefined : { scale: 0.99 }}
       >
-        {live ? (
-          <div
-            aria-hidden
-            className="comic-hazard-strip h-[6px] w-full border-[#181412] border-b-2"
-          />
-        ) : null}
+        <div
+          aria-hidden
+          className={cn(
+            "h-[6px] w-full border-[#181412] border-b-2",
+            live ? "comic-hazard-strip" : theme.swatch,
+          )}
+        />
 
         <button
           aria-label={`Tampilkan info ${profile.displayName} (${profile.label})`}

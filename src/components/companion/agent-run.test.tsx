@@ -465,8 +465,29 @@ describe("AgentRun", () => {
     expect(within(body as HTMLElement).getByText(note)).toBeInTheDocument();
   });
 
-  it("subtracts voice from the engine time", () => {
-    const withVoice: AgentTrace = {
+  it("keeps job-search out of the agent rows", () => {
+    const withSearch: AgentTrace = {
+      ...trace,
+      stages: [
+        ...trace.stages,
+        stage({
+          id: "job-search",
+          label: "Pencari Lowongan",
+          status: "selesai",
+          findings: 0,
+          ms: 3,
+          note: "2 lowongan cocok",
+        }),
+      ],
+      totalMs: 15,
+    };
+    render(<AgentRun trace={withSearch} />);
+    // The lowongan card owns this surface; the run strip does not duplicate it.
+    expect(screen.queryByTestId("agent-job-search")).not.toBeInTheDocument();
+  });
+
+  it("subtracts voice and job-search from the engine time", () => {
+    const withSearch: AgentTrace = {
       stages: [
         stage({ id: "message", status: "selesai", ms: 1 }),
         stage({
@@ -475,11 +496,17 @@ describe("AgentRun", () => {
           status: "selesai",
           ms: 5,
         }),
+        stage({
+          id: "job-search",
+          label: "Pencari Lowongan",
+          status: "selesai",
+          ms: 2,
+        }),
       ],
-      totalMs: 6,
+      totalMs: 8,
     };
-    render(<AgentRun trace={withVoice} />);
-    // 6 - 5 = 1 ms of detector work.
+    render(<AgentRun trace={withSearch} />);
+    // 8 - 5 - 2 = 1 ms of detector work.
     const summary = screen.getByTestId("agent-summary");
     for (const chip of ["1 selesai", "0 dilewati", "0 temuan", "1,0 ms"]) {
       expect(within(summary).getByText(chip)).toBeInTheDocument();

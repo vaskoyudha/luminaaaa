@@ -3,6 +3,7 @@
 import {
   ArrowLeftRight,
   BookOpen,
+  Briefcase,
   ChevronsUpDown,
   GraduationCap,
   LogIn,
@@ -137,6 +138,10 @@ function ProfileMenu({
             <DropdownMenuItem onSelect={() => setSection("kemajuan")}>
               <GraduationCap aria-hidden className="size-4" />
               Kemajuan belajar
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => setSection("loker")}>
+              <Briefcase aria-hidden className="size-4" />
+              Lowongan tersimpan
             </DropdownMenuItem>
             <DropdownMenuItem asChild>
               <Link href="/masuk" className="flex items-center gap-2">

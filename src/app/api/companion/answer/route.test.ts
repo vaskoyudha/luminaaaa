@@ -181,6 +181,56 @@ describe("POST /api/companion/answer", () => {
     });
   });
 
+  it("returns a validated job_search call, even with empty text", async () => {
+    const fetchMock = jest.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        choices: [
+          {
+            message: {
+              content: "",
+              tool_calls: [
+                {
+                  id: "call-1",
+                  type: "function",
+                  function: {
+                    name: "job_search",
+                    arguments: JSON.stringify({
+                      query: "React remote",
+                      location: "Jakarta",
+                      salaryMin: 8000000,
+                    }),
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      }),
+    });
+    global.fetch = fetchMock as unknown as typeof fetch;
+
+    const response = await POST(
+      request({ lane: "obrolan", question: "cari lowongan React remote" }),
+    );
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({
+      ok: true,
+      text: "",
+      toolCalls: [
+        {
+          id: "call-1",
+          name: "job_search",
+          arguments: {
+            query: "React remote",
+            location: "Jakarta",
+            salaryMin: 8000000,
+          },
+        },
+      ],
+    });
+  });
+
   it("offers ask_link_check before any link leaves the browser", async () => {
     const fetchMock = jest.fn().mockResolvedValue({
       ok: true,
@@ -433,8 +483,8 @@ describe("POST /api/companion/answer", () => {
                   id: "call-1",
                   type: "function",
                   function: {
-                    name: "ask_link_check",
-                    arguments: JSON.stringify({ url: "ftp://not-http" }),
+                    name: "job_search",
+                    arguments: JSON.stringify({ message: "Halo dari BCA" }),
                   },
                 },
               ],
@@ -446,10 +496,7 @@ describe("POST /api/companion/answer", () => {
     global.fetch = fetchMock as unknown as typeof fetch;
 
     const response = await POST(
-      request({
-        lane: "tanya",
-        question: "cek tautan https://example.com ini aman?",
-      }),
+      request({ lane: "obrolan", question: "cari lowongan" }),
     );
     const body = (await response.json()) as { toolCalls: unknown[] };
     expect(body.toolCalls).toEqual([]);
@@ -477,7 +524,9 @@ describe("POST /api/companion/answer", () => {
     });
     global.fetch = fetchMock as unknown as typeof fetch;
 
-    const response = await POST(request({ lane: "obrolan", question: "halo" }));
+    const response = await POST(
+      request({ lane: "obrolan", question: "cari lowongan" }),
+    );
     const body = (await response.json()) as { toolCalls: unknown[] };
     expect(body.toolCalls).toEqual([]);
   });
@@ -489,7 +538,9 @@ describe("POST /api/companion/answer", () => {
     });
     global.fetch = fetchMock as unknown as typeof fetch;
 
-    const response = await POST(request({ lane: "obrolan", question: "halo" }));
+    const response = await POST(
+      request({ lane: "obrolan", question: "cari lowongan" }),
+    );
     expect(response.status).toBe(503);
     expect(await response.json()).toEqual({
       ok: false,
@@ -509,7 +560,7 @@ describe("POST /api/companion/answer", () => {
                 {
                   id: "call-1",
                   type: "function",
-                  function: { name: "ask_link_check", arguments: "{not json" },
+                  function: { name: "job_search", arguments: "{not json" },
                 },
               ],
             },
@@ -520,10 +571,7 @@ describe("POST /api/companion/answer", () => {
     global.fetch = fetchMock as unknown as typeof fetch;
 
     const response = await POST(
-      request({
-        lane: "tanya",
-        question: "cek tautan https://example.com ini aman?",
-      }),
+      request({ lane: "obrolan", question: "cari lowongan" }),
     );
     expect(response.status).toBe(200);
     const body = (await response.json()) as { toolCalls: unknown[] };
@@ -543,8 +591,8 @@ describe("POST /api/companion/answer", () => {
                   id: "call-1",
                   type: "retrieval",
                   function: {
-                    name: "ask_link_check",
-                    arguments: JSON.stringify({ url: "https://example.com" }),
+                    name: "job_search",
+                    arguments: JSON.stringify({ query: "React" }),
                   },
                 },
               ],
@@ -556,10 +604,7 @@ describe("POST /api/companion/answer", () => {
     global.fetch = fetchMock as unknown as typeof fetch;
 
     const response = await POST(
-      request({
-        lane: "tanya",
-        question: "cek tautan https://example.com ini aman?",
-      }),
+      request({ lane: "obrolan", question: "cari lowongan" }),
     );
     expect(response.status).toBe(200);
     const body = (await response.json()) as { toolCalls: unknown[] };
@@ -615,7 +660,7 @@ describe("POST /api/companion/answer", () => {
     ]);
   });
 
-  it("rejects a model's unsolicited link scan on a course request", async () => {
+  it("rejects a model's unsolicited job search on a course request", async () => {
     const fetchMock = jest.fn().mockResolvedValue({
       ok: true,
       json: async () => ({
@@ -628,8 +673,8 @@ describe("POST /api/companion/answer", () => {
                   id: "unrelated",
                   type: "function",
                   function: {
-                    name: "ask_link_check",
-                    arguments: JSON.stringify({ url: "https://example.com" }),
+                    name: "job_search",
+                    arguments: JSON.stringify({ query: "React" }),
                   },
                 },
               ],
@@ -730,8 +775,8 @@ describe("POST /api/companion/answer", () => {
                   id: "call-10",
                   type: "function",
                   function: {
-                    name: "ask_link_check",
-                    arguments: JSON.stringify({ url: "https://example.com" }),
+                    name: "job_search",
+                    arguments: JSON.stringify({ query: "React" }),
                   },
                 },
               ],
@@ -745,7 +790,7 @@ describe("POST /api/companion/answer", () => {
     const response = await POST(
       request({
         lane: "tanya",
-        question: "cek tautan https://example.com ini aman?",
+        question: "cari lowongan React",
         final: true,
       }),
     );
@@ -756,6 +801,73 @@ describe("POST /api/companion/answer", () => {
     expect(sent.tools).toBeUndefined();
   });
 
+  it("rebuilds the transcript from a typed job observation", async () => {
+    const fetchMock = jest.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        choices: [
+          {
+            message: {
+              content: "Ada satu lowongan React yang bersih.",
+              tool_calls: [],
+            },
+          },
+        ],
+      }),
+    });
+    global.fetch = fetchMock as unknown as typeof fetch;
+
+    const response = await POST(
+      request({
+        lane: "tanya",
+        question: "cari lowongan React",
+        observations: [
+          {
+            name: "job_search",
+            callId: "call-1",
+            arguments: { query: "React" },
+            ok: true,
+            result: {
+              count: 1,
+              total: 1,
+              capped: false,
+              postings: [
+                {
+                  title: "Frontend Engineer",
+                  company: "Maju",
+                  sentinelStatus: "clean",
+                  luminaRisk: "bersih",
+                },
+              ],
+            },
+          },
+        ],
+      }),
+    );
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({
+      text: "Ada satu lowongan React yang bersih.",
+      toolCalls: [],
+    });
+
+    const sent = JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body)) as {
+      tools: { function: { name: string } }[];
+      messages: {
+        role: string;
+        tool_calls?: { id: string }[];
+        tool_call_id?: string;
+        content: string;
+      }[];
+    };
+    expect(sent.tools.map((tool) => tool.function.name)).toEqual([
+      "job_search",
+    ]);
+    expect(sent.messages[2]?.tool_calls?.[0]?.id).toBe("call-1");
+    expect(sent.messages[3]?.role).toBe("tool");
+    expect(sent.messages[3]?.tool_call_id).toBe("call-1");
+    expect(sent.messages[3]?.content).toContain("Frontend Engineer");
+  });
+
   it("rejects an observation for a tool the question did not request", async () => {
     const response = await POST(
       request({
@@ -763,11 +875,11 @@ describe("POST /api/companion/answer", () => {
         question: "apa itu pinjol?",
         observations: [
           {
-            name: "check_link",
+            name: "job_search",
             callId: "call-1",
-            arguments: { url: "https://example.com" },
+            arguments: { query: "React" },
             ok: true,
-            result: {},
+            result: { count: 0, total: 0, capped: false, postings: [] },
           },
         ],
       }),

@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { CompanionChat } from "@/components/companion/companion-chat";
 import * as visionClient from "@/lib/companion/vision-client";
 import type { OrchestratorEvent } from "@/lib/contracts/orchestrator";
+import type { LokerCorpus, LokerView } from "@/lib/loker/types";
 import * as orchestratorClient from "@/lib/orchestrator/client";
 import * as scoring from "@/lib/scoring/score";
 
@@ -198,6 +199,7 @@ describe("CompanionChat · real user intent regressions", () => {
     expect(
       screen.queryByText(/tidak ada pola penipuan yang jelas/i),
     ).not.toBeInTheDocument();
+    expect(screen.queryByTestId("agent-job-search")).not.toBeInTheDocument();
   });
 
   it("routes an image check through the agent orchestrator", async () => {
@@ -1085,5 +1087,158 @@ describe("CompanionChat · a follow-up answers from the verdict it followed", ()
 
     await user.click(within(log).getByRole("button", { name: /coba lagi/i }));
     await waitFor(() => expect(orchestrate).toHaveBeenCalledTimes(2));
+  });
+});
+
+describe("CompanionChat · job search", () => {
+  const realFetch = globalThis.fetch;
+
+  afterEach(() => {
+    if (realFetch) {
+      globalThis.fetch = realFetch;
+    } else {
+      delete (globalThis as { fetch?: unknown }).fetch;
+    }
+    jest.restoreAllMocks();
+  });
+
+  function posting(over: Partial<LokerView> = {}): LokerView {
+    return {
+      urlKey: "https://example.com/1",
+      title: "Frontend Engineer",
+      company: "PT Maju",
+      location: "Jakarta",
+      salaryMin: 10_000_000,
+      salaryMax: 15_000_000,
+      salaryText: "Rp10-15 jt",
+      tags: ["React"],
+      description: "Membangun antarmuka React.",
+      applyUrl: "https://example.com/1",
+      source: "Jobstreet",
+      postedAt: "2026-11-01",
+      fetchedAt: "2026-11-09T00:00:00.000Z",
+      companyEmail: "hr@maju.co.id",
+      domainAgeDays: 400,
+      employerKnown: true,
+      sentinelStatus: "clean",
+      sentinelFlags: [],
+      trustScore: 100,
+      trustLevel: "high",
+      luminaScore: 0,
+      luminaRisk: "bersih",
+      luminaSignals: [],
+      ...over,
+    };
+  }
+
+  const corpus: LokerCorpus = {
+    postings: [posting()],
+    total: 1,
+    capped: false,
+  };
+
+  it("renders the card and the summary when the model calls job_search", async () => {
+    let answerCalls = 0;
+    const fetchMock = jest.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.includes("/api/companion/answer")) {
+        answerCalls += 1;
+        return {
+          ok: true,
+          status: 200,
+          json: async () =>
+            answerCalls === 1
+              ? {
+                  ok: true,
+                  text: "",
+                  toolCalls: [
+                    {
+                      id: "call-1",
+                      name: "job_search",
+                      arguments: { query: "React" },
+                    },
+                  ],
+                }
+              : { ok: true, text: "Berikut lowongan React.", toolCalls: [] },
+        } as unknown as Response;
+      }
+      if (url.includes("/api/companion/tools/summary")) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({ ok: true, text: "Ada satu lowongan React." }),
+        } as unknown as Response;
+      }
+      return {
+        ok: false,
+        status: 404,
+        json: async () => ({}),
+      } as unknown as Response;
+    });
+    globalThis.fetch = fetchMock as unknown as typeof fetch;
+
+    const user = userEvent.setup();
+    render(<CompanionChat corpus={corpus} />);
+    await enterMessage(user, "cari lowongan React");
+    await user.click(screen.getByRole("button", { name: /^kirim$/i }));
+
+    expect(await screen.findByText("Frontend Engineer")).toBeInTheDocument();
+    expect(
+      await screen.findByText("Ada satu lowongan React."),
+    ).toBeInTheDocument();
+    expect(screen.queryByTestId("agent-job-search")).not.toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+
+    const [, firstAnswer] = fetchMock.mock.calls[0] as unknown as [
+      unknown,
+      { body?: string },
+    ];
+    const firstBody = JSON.parse(String(firstAnswer.body)) as {
+      observations: unknown[];
+      final: boolean;
+    };
+    expect(firstBody.observations).toEqual([]);
+    expect(firstBody.final).toBe(false);
+
+    const [, secondAnswer] = fetchMock.mock.calls[1] as unknown as [
+      unknown,
+      { body?: string },
+    ];
+    const secondBody = JSON.parse(String(secondAnswer.body)) as {
+      observations: {
+        name: string;
+        result: { postings: { title: string }[] };
+      }[];
+    };
+    expect(secondBody.observations[0]?.name).toBe("job_search");
+    expect(secondBody.observations[0]?.result.postings[0]?.title).toBe(
+      "Frontend Engineer",
+    );
+
+    // Privacy: the phase-2 summary carries postings, never the user's query.
+    const [, summaryInit] = fetchMock.mock.calls[2] as unknown as [
+      unknown,
+      { body?: string },
+    ];
+    expect(summaryInit.body).toContain('"postings"');
+    expect(summaryInit.body).not.toContain('"query"');
+    expect(summaryInit.body).not.toContain("cari lowongan React");
+    expect(summaryInit.body).not.toContain('"description"');
+  });
+
+  it("opens the card from the chip without calling the model", async () => {
+    const fetchMock = jest.fn();
+    globalThis.fetch = fetchMock as unknown as typeof fetch;
+    const user = userEvent.setup();
+    render(<CompanionChat corpus={corpus} />);
+
+    await user.click(screen.getByRole("button", { name: /^cari lowongan$/i }));
+
+    expect(await screen.findByText("Frontend Engineer")).toBeInTheDocument();
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(
+      screen.queryByText(/ada satu lowongan react/i),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByTestId("agent-job-search")).not.toBeInTheDocument();
   });
 });

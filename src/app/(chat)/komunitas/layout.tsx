@@ -16,6 +16,7 @@ export default function CommunityLayout({ children }: { children: ReactNode }) {
   return (
     <WorkspaceShell
       label="Komunitas"
+      className="comic-scope comic-grid-bg"
       aside={
         <Suspense fallback={<CommunityAside />}>
           <CommunityAsideWithSession />

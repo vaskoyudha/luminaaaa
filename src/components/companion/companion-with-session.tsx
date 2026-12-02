@@ -2,13 +2,24 @@ import { CompanionChat } from "@/components/companion/companion-chat";
 import { latestAgentRun } from "@/lib/agent/runs";
 import { getSession } from "@/lib/auth/server-session";
 import { getModule } from "@/lib/content/store";
+import { CORPUS_LIMIT, capCorpus } from "@/lib/loker/corpus";
+import { loadCorpus } from "@/lib/loker/store";
+import type { LokerCorpus } from "@/lib/loker/types";
 import { isOrchestratorEnabled } from "@/lib/orchestrator/flag";
 
+const EMPTY_CORPUS: LokerCorpus = {
+  postings: [],
+  total: 0,
+  capped: false,
+};
+
 /**
- * The session read belongs to request time.
+ * The session read and the corpus read both belong to request time.
  *
- * A failed read is a signed-out visitor, not an error page: the message
- * checker is entirely local and must stay usable without an account.
+ * `loadCorpus` is the only database read on this page and it is allowed to
+ * fail: a database outage must not take the companion down, because the
+ * message checker is entirely local. A failed read is an empty corpus, not an
+ * error page.
  */
 export async function CompanionWithSession({
   searchParams = Promise.resolve({}),
@@ -18,8 +29,11 @@ export async function CompanionWithSession({
   agentPanel?: boolean;
 } = {}) {
   const session = await getSession();
-  const [{ panel, modul }, latestRun] = await Promise.all([
+  const [{ panel, modul }, corpus, latestRun] = await Promise.all([
     searchParams,
+    loadCorpus(CORPUS_LIMIT)
+      .then(({ postings, total }) => capCorpus(postings, total))
+      .catch(() => EMPTY_CORPUS),
     session
       ? latestAgentRun(session.id).catch(() => null)
       : Promise.resolve(null),
@@ -34,6 +48,7 @@ export async function CompanionWithSession({
       session={session ? { nama: session.nama, email: session.email } : null}
       initialPanel={agentPanel || panel === "agen" ? "agen" : undefined}
       latestRun={latestRun}
+      corpus={corpus}
       orchestrator={isOrchestratorEnabled()}
       initialModule={
         module?.content

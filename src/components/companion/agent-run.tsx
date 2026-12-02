@@ -517,11 +517,13 @@ export function runAnnouncement(trace: AgentTrace): string {
       : voice?.status === "gagal"
         ? " Penyusun bahasa gagal."
         : "";
+  const search = byId.get("job-search");
+  const searched = search?.note ? ` ${search.note}.` : "";
 
   if (runState(trace.stages) === "gagal") {
-    return `Sebagian pemeriksaan gagal: ${failed} agen gagal, ${completed} selesai, ${skipped} dilewati, ${findings} temuan.${language}`;
+    return `Sebagian pemeriksaan gagal: ${failed} agen gagal, ${completed} selesai, ${skipped} dilewati, ${findings} temuan.${language}${searched}`;
   }
-  return `${completed} agen selesai, ${skipped} dilewati, ${findings} temuan.${language}`;
+  return `${completed} agen selesai, ${skipped} dilewati, ${findings} temuan.${language}${searched}`;
 }
 
 export function AgentRun({
@@ -539,11 +541,15 @@ export function AgentRun({
   const byId = new Map(trace.stages.map((stage) => [stage.id, stage]));
   const scoring = byId.get("scoring");
   const voice = byId.get("voice");
+  const jobSearch = byId.get("job-search");
   const specialists = AGENT_SEQUENCE.map((id) => byId.get(id)).filter(
     (stage): stage is AgentStage => Boolean(stage),
   );
   const findings = specialists.reduce((sum, stage) => sum + stage.findings, 0);
-  const engineMs = Math.max(0, trace.totalMs - (voice?.ms ?? 0));
+  const engineMs = Math.max(
+    0,
+    trace.totalMs - (voice?.ms ?? 0) - (jobSearch?.ms ?? 0),
+  );
   const voiceLive = live && voice?.status === "berjalan";
   const state = runState(trace.stages);
   const idle = specialists.length === 0;

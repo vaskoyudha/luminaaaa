@@ -8,16 +8,8 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 /**
- * Post image gallery for the feed and the thread.
- *
- * Feed tiles are buttons, not links: the surrounding card already owns the
- * route to the thread, and a cover must open the viewer instead of navigating.
- * The viewer is a modal because it has to work from the feed, the thread, and a
- * keyboard; Escape closes it and arrow keys walk the gallery, so a post with
- * several uploaded covers is fully browsable.
- *
- * Images are seed/demo files under /images/community. The editor still accepts
- * no uploads, so this only renders what the database already stores.
+ * Post image gallery for the feed and the thread, framed like retro-comic
+ * panels with a keyboard-accessible lightbox preview.
  */
 export function PostImages({
   images,
@@ -49,7 +41,7 @@ export function PostImages({
       <div
         data-testid={testId}
         className={cn(
-          "mt-3 grid gap-1.5",
+          "mt-3 grid gap-2",
           tiles.length > 1 ? "grid-cols-2" : "grid-cols-1",
           className,
         )}
@@ -65,7 +57,7 @@ export function PostImages({
                 : "Buka pratinjau gambar"
             }
             className={cn(
-              "group relative z-10 overflow-hidden rounded-2xl border border-line bg-panel-2 outline-none transition-shadow focus-visible:ring-3 focus-visible:ring-ring/50",
+              "group relative z-10 overflow-hidden rounded-2xl border-2 border-[#181412] bg-[#fff8dc] shadow-[3px_3px_0_#181412] outline-none transition-[transform,box-shadow] duration-150 hover:-translate-y-0.5 hover:shadow-[4px_4px_0_#181412] focus-visible:ring-3 focus-visible:ring-[#ffd426]",
               tiles.length > 1 && tile === 0 && tiles.length % 2 === 1
                 ? "col-span-2 aspect-[16/9]"
                 : "aspect-[4/3]",
@@ -75,12 +67,13 @@ export function PostImages({
               src={src}
               alt=""
               fill
+              referrerPolicy="no-referrer"
               loading={priority && tile === 0 ? "eager" : "lazy"}
               sizes="(max-width: 640px) 100vw, 720px"
-              className="object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+              className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
             />
             {tile === 0 && extra > 0 ? (
-              <span className="absolute right-2 bottom-2 rounded-full bg-txt/75 px-2 py-0.5 text-[11px] font-semibold text-bg">
+              <span className="comic-sticker tabular absolute right-2.5 bottom-2.5 rounded-lg bg-[#ffd426] px-2.5 py-0.5 font-black text-[#181412] text-[11px]">
                 +{extra} gambar
               </span>
             ) : null}
@@ -95,7 +88,7 @@ export function PostImages({
         }}
       >
         <DialogPrimitive.Portal>
-          <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm" />
+          <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-[#181412]/88 backdrop-blur-sm" />
           <DialogPrimitive.Content
             className="fixed inset-0 z-50 flex flex-col p-3 text-white outline-none sm:p-6"
             onClick={(event) => {
@@ -123,7 +116,7 @@ export function PostImages({
 
             <div className="flex items-center justify-between">
               {images.length > 1 ? (
-                <p className="rounded-full bg-white/10 px-3 py-1 text-xs font-medium tabular-nums">
+                <p className="comic-sticker tabular rounded-xl bg-[#ffd426] px-3 py-1 font-black text-[#181412] text-xs">
                   {index + 1} / {images.length}
                 </p>
               ) : (
@@ -134,9 +127,9 @@ export function PostImages({
                   variant="ghost"
                   size="icon"
                   aria-label="Tutup pratinjau"
-                  className="size-11 rounded-full text-white hover:bg-white/15 hover:text-white"
+                  className="comic-btn-white size-11 rounded-xl text-[#181412] hover:bg-transparent"
                 >
-                  <X aria-hidden />
+                  <X aria-hidden className="size-5 stroke-[2.5]" />
                 </Button>
               </DialogPrimitive.Close>
             </div>
@@ -147,6 +140,7 @@ export function PostImages({
                   src={images[index]}
                   alt=""
                   fill
+                  referrerPolicy="no-referrer"
                   sizes="(max-width: 1024px) 100vw, 1024px"
                   className="object-contain"
                 />
@@ -158,25 +152,25 @@ export function PostImages({
                     size="icon"
                     aria-label="Gambar sebelumnya"
                     onClick={() => step(-1)}
-                    className="absolute left-0 size-12 rounded-full bg-black/40 text-white hover:bg-black/60 hover:text-white"
+                    className="comic-btn-yellow absolute left-0 size-12 rounded-xl text-[#181412] hover:bg-transparent"
                   >
-                    <ChevronLeft aria-hidden />
+                    <ChevronLeft aria-hidden className="size-6 stroke-[2.5]" />
                   </Button>
                   <Button
                     variant="ghost"
                     size="icon"
                     aria-label="Gambar berikutnya"
                     onClick={() => step(1)}
-                    className="absolute right-0 size-12 rounded-full bg-black/40 text-white hover:bg-black/60 hover:text-white"
+                    className="comic-btn-yellow absolute right-0 size-12 rounded-xl text-[#181412] hover:bg-transparent"
                   >
-                    <ChevronRight aria-hidden />
+                    <ChevronRight aria-hidden className="size-6 stroke-[2.5]" />
                   </Button>
                 </>
               ) : null}
             </div>
 
             {images.length > 1 ? (
-              <div className="mt-2 flex gap-2 overflow-x-auto pb-1">
+              <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
                 {images.map((src, thumb) => (
                   <button
                     key={src}
@@ -185,16 +179,17 @@ export function PostImages({
                     aria-label={`Lihat gambar ${thumb + 1}`}
                     aria-current={thumb === index ? "true" : undefined}
                     className={cn(
-                      "relative h-14 w-20 shrink-0 overflow-hidden rounded-lg border-2 transition-opacity",
+                      "relative h-14 w-20 shrink-0 overflow-hidden rounded-xl border-2 transition-all",
                       thumb === index
-                        ? "border-white"
-                        : "border-transparent opacity-60 hover:opacity-100",
+                        ? "border-[#ffd426] shadow-[0_0_0_2px_#181412]"
+                        : "border-white/30 opacity-60 hover:opacity-100",
                     )}
                   >
                     <Image
                       src={src}
                       alt=""
                       fill
+                      referrerPolicy="no-referrer"
                       sizes="80px"
                       className="object-cover"
                     />

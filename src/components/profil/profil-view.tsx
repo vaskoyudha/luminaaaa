@@ -8,6 +8,7 @@ import {
   useAccountProgress,
 } from "@/components/belajar/belajar-progress";
 import { ProfilKemajuan } from "@/components/profil/profil-kemajuan";
+import { ProfilLoker } from "@/components/profil/profil-loker";
 import { BackButton } from "@/components/shell/back-button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -84,6 +85,20 @@ export function ProfilView({
             <CardContent>
               <ProfilKemajuan modules={modules} />
               <SimulationHistory />
+            </CardContent>
+          </Card>
+        </section>
+
+        <section id="loker" className="scroll-mt-24">
+          <Card>
+            <CardHeader>
+              <CardTitle>Lowongan tersimpan</CardTitle>
+              <CardDescription>
+                Lowongan yang kamu simpan di perangkat ini, bukan di akun.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <ProfilLoker />
             </CardContent>
           </Card>
         </section>

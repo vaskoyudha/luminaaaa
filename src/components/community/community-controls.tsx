@@ -1,4 +1,5 @@
 "use client";
+
 import {
   Bookmark,
   Flag,
@@ -47,6 +48,7 @@ import type {
   CommunityReply,
   MutationResult,
 } from "@/lib/community/schema";
+import { cn } from "@/lib/utils";
 
 function useMutation() {
   const router = useRouter();
@@ -73,6 +75,7 @@ function useMutation() {
     },
   };
 }
+
 export function HelpfulButton({
   post,
   canWrite,
@@ -84,14 +87,17 @@ export function HelpfulButton({
 }) {
   const m = useMutation();
   const label = `${post.hasHelped ? "Sudah membantu" : "Membantu"} · ${post.helpful}`;
-  const className = compact
-    ? "min-h-11 rounded-full px-3 text-xs text-dim aria-pressed:bg-brand-soft aria-pressed:text-brand-ink"
-    : "min-h-11 rounded-full";
+  const className = cn(
+    "tabular min-h-10 rounded-xl border-2 px-3 font-extrabold text-xs whitespace-nowrap transition-[transform,background-color,box-shadow,border-color]",
+    compact
+      ? "border-[#181412]/15 bg-[#fffdf7] text-[#4a433e] hover:border-[#181412] hover:bg-[#ffe4de] hover:text-[#b42318] aria-pressed:border-[#181412] aria-pressed:bg-[#ffe4de] aria-pressed:text-[#b42318] aria-pressed:shadow-[2px_2px_0_#181412]"
+      : "comic-btn-white text-[#181412] aria-pressed:border-[#181412] aria-pressed:bg-[#ffe4de] aria-pressed:text-[#b42318]",
+  );
   return (
     <div className="min-w-0">
       {canWrite ? (
         <Button
-          variant={compact ? "ghost" : "outline"}
+          variant="ghost"
           className={className}
           aria-label={label}
           aria-pressed={post.hasHelped}
@@ -102,32 +108,36 @@ export function HelpfulButton({
             )
           }
         >
-          <Heart aria-hidden fill={post.hasHelped ? "currentColor" : "none"} />
+          <Heart
+            aria-hidden
+            className={cn(
+              "size-4 stroke-[2.3]",
+              post.hasHelped && "text-[#ef4423]",
+            )}
+            fill={post.hasHelped ? "currentColor" : "none"}
+          />
           {label}
         </Button>
       ) : (
-        <Button
-          asChild
-          variant={compact ? "ghost" : "outline"}
-          className={className}
-        >
+        <Button asChild variant="ghost" className={className}>
           <Link
             href="/masuk"
             aria-label={`Masuk untuk memberi reaksi Membantu · ${post.helpful}`}
           >
-            <Heart aria-hidden />
+            <Heart aria-hidden className="size-4 stroke-[2.3]" />
             Membantu · {post.helpful}
           </Link>
         </Button>
       )}
       {m.message && (
-        <p role="alert" className="mt-2 text-sm text-danger">
+        <p role="alert" className="mt-2 font-bold text-[#b42318] text-xs">
           {m.message}
         </p>
       )}
     </div>
   );
 }
+
 export function SaveButton({
   post,
   canWrite,
@@ -139,14 +149,17 @@ export function SaveButton({
 }) {
   const m = useMutation();
   const label = post.hasSaved ? "Tersimpan" : "Simpan";
-  const className = compact
-    ? "min-h-11 rounded-full px-3 text-xs text-dim aria-pressed:bg-brand-soft aria-pressed:text-brand-ink"
-    : "min-h-11 rounded-full";
+  const className = cn(
+    "min-h-10 rounded-xl border-2 px-3 font-extrabold text-xs whitespace-nowrap transition-[transform,background-color,box-shadow,border-color]",
+    compact
+      ? "border-[#181412]/15 bg-[#fffdf7] text-[#4a433e] hover:border-[#181412] hover:bg-[#ffd426] hover:text-[#181412] aria-pressed:border-[#181412] aria-pressed:bg-[#ffd426] aria-pressed:text-[#181412] aria-pressed:shadow-[2px_2px_0_#181412]"
+      : "comic-btn-white text-[#181412] aria-pressed:bg-[#ffd426]",
+  );
   return (
     <div className="min-w-0">
       {canWrite ? (
         <Button
-          variant={compact ? "ghost" : "outline"}
+          variant="ghost"
           className={className}
           aria-label={
             post.hasSaved
@@ -161,30 +174,28 @@ export function SaveButton({
         >
           <Bookmark
             aria-hidden
+            className="size-4 stroke-[2.3]"
             fill={post.hasSaved ? "currentColor" : "none"}
           />
           {label}
         </Button>
       ) : (
-        <Button
-          asChild
-          variant={compact ? "ghost" : "outline"}
-          className={className}
-        >
+        <Button asChild variant="ghost" className={className}>
           <Link href="/masuk" aria-label="Masuk untuk menyimpan diskusi">
-            <Bookmark aria-hidden />
+            <Bookmark aria-hidden className="size-4 stroke-[2.3]" />
             Simpan
           </Link>
         </Button>
       )}
       {m.message && (
-        <p role="alert" className="mt-2 text-sm text-danger">
+        <p role="alert" className="mt-2 font-bold text-[#b42318] text-xs">
           {m.message}
         </p>
       )}
     </div>
   );
 }
+
 export function ContentControls({
   post,
   reply,
@@ -214,23 +225,32 @@ export function ContentControls({
             <Button
               variant="ghost"
               size="icon"
-              className="size-11 rounded-full text-dim"
+              className="size-10 rounded-xl border-2 border-transparent text-[#574c44] hover:border-[#181412] hover:bg-[#fff8dc] hover:text-[#181412]"
               aria-label={`Opsi kiriman oleh ${item.author}`}
               disabled={m.pending}
             >
-              <MoreHorizontal aria-hidden />
+              <MoreHorizontal aria-hidden className="size-4 stroke-[2.4]" />
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
+          <DropdownMenuContent
+            align="end"
+            className="rounded-2xl border-2 border-[#181412] bg-white p-1.5 shadow-[4px_4px_0_#181412]"
+          >
             <DropdownMenuGroup>
               {item.isOwner ? (
                 <>
-                  <DropdownMenuItem onSelect={() => setEditing(true)}>
-                    <Pencil aria-hidden />
+                  <DropdownMenuItem
+                    onSelect={() => setEditing(true)}
+                    className="rounded-xl font-bold text-[#181412] focus:bg-[#fff8dc]"
+                  >
+                    <Pencil aria-hidden className="size-4" />
                     Ubah
                   </DropdownMenuItem>
-                  <DropdownMenuItem onSelect={() => setDeleting(true)}>
-                    <Trash2 aria-hidden />
+                  <DropdownMenuItem
+                    onSelect={() => setDeleting(true)}
+                    className="rounded-xl font-bold text-[#b42318] focus:bg-[#fff1ec] focus:text-[#b42318]"
+                  >
+                    <Trash2 aria-hidden className="size-4" />
                     Hapus
                   </DropdownMenuItem>
                 </>
@@ -243,6 +263,7 @@ export function ContentControls({
                   <DropdownMenuItem
                     key={reason}
                     disabled={reported}
+                    className="rounded-xl font-bold text-[#181412] focus:bg-[#fff8dc]"
                     onSelect={() =>
                       void m.run(
                         () => flagContent({ ...target, reason }),
@@ -250,7 +271,7 @@ export function ContentControls({
                       )
                     }
                   >
-                    <Flag aria-hidden />
+                    <Flag aria-hidden className="size-4 text-[#ef4423]" />
                     {label}
                   </DropdownMenuItem>
                 ))
@@ -265,18 +286,21 @@ export function ContentControls({
             <Dialog open={editing} onOpenChange={setEditing}>
               {!compact && (
                 <DialogTrigger asChild>
-                  <Button variant="ghost" className="min-h-11">
+                  <Button
+                    variant="ghost"
+                    className="comic-btn-white min-h-11 rounded-xl font-black text-xs hover:bg-transparent"
+                  >
                     <Pencil aria-hidden />
                     Ubah
                   </Button>
                 </DialogTrigger>
               )}
-              <DialogContent className="max-h-[85dvh] overflow-y-auto sm:max-w-2xl">
+              <DialogContent className="max-h-[85dvh] overflow-y-auto rounded-[24px] border-[2.5px] border-[#181412] bg-white shadow-[6px_6px_0_#181412] sm:max-w-2xl">
                 <DialogHeader>
-                  <DialogTitle>
+                  <DialogTitle className="font-black text-[#181412] text-xl">
                     {reply ? "Ubah balasan" : "Ubah diskusi"}
                   </DialogTitle>
-                  <DialogDescription>
+                  <DialogDescription className="font-semibold text-[#574c44]">
                     Perubahanmu akan terlihat publik.
                   </DialogDescription>
                 </DialogHeader>
@@ -294,34 +318,39 @@ export function ContentControls({
             <Dialog open={deleting} onOpenChange={setDeleting}>
               {!compact && (
                 <DialogTrigger asChild>
-                  <Button variant="ghost" className="min-h-11">
+                  <Button
+                    variant="ghost"
+                    className="comic-btn-white min-h-11 rounded-xl font-black text-xs hover:bg-transparent"
+                  >
                     <Trash2 aria-hidden />
                     Hapus
                   </Button>
                 </DialogTrigger>
               )}
-              <DialogContent>
+              <DialogContent className="rounded-[24px] border-[2.5px] border-[#181412] bg-white shadow-[6px_6px_0_#181412]">
                 <DialogHeader>
-                  <DialogTitle>
+                  <DialogTitle className="font-black text-[#181412] text-xl">
                     Hapus {reply ? "balasan" : "diskusi"} ini?
                   </DialogTitle>
-                  <DialogDescription>
+                  <DialogDescription className="font-semibold text-[#574c44]">
                     Kontenmu akan dihapus dari tampilan publik.
                     {!reply
                       ? " Balasan pada diskusi ini juga tidak akan ditampilkan."
                       : ""}
                   </DialogDescription>
                 </DialogHeader>
-                <div className="flex flex-wrap justify-end gap-2">
+                <div className="flex flex-wrap justify-end gap-2.5 pt-2">
                   <DialogClose asChild>
-                    <Button variant="outline" className="min-h-11">
+                    <Button
+                      variant="ghost"
+                      className="comic-btn-white min-h-11 rounded-xl px-5 font-black text-xs hover:bg-transparent"
+                    >
                       Batal
                     </Button>
                   </DialogClose>
                   <Button
-                    variant="destructive"
                     disabled={m.pending}
-                    className="min-h-11"
+                    className="comic-btn-red min-h-11 rounded-xl px-5 font-black text-xs"
                     onClick={() =>
                       void m.run(
                         () => deleteContent(target),
@@ -336,7 +365,7 @@ export function ContentControls({
                   </Button>
                 </div>
                 {m.message && (
-                  <p role="alert" className="text-danger">
+                  <p role="alert" className="font-bold text-[#b42318] text-sm">
                     {m.message}
                   </p>
                 )}
@@ -349,14 +378,17 @@ export function ContentControls({
             <DropdownMenuTrigger asChild>
               <Button
                 variant="ghost"
-                className="min-h-11"
+                className="comic-btn-white min-h-11 rounded-xl font-black text-xs hover:bg-transparent"
                 disabled={m.pending || reported}
               >
                 <Flag aria-hidden />
                 {reported ? "Sudah dilaporkan" : "Laporkan"}
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
+            <DropdownMenuContent
+              align="end"
+              className="rounded-2xl border-2 border-[#181412] bg-white p-1.5 shadow-[4px_4px_0_#181412]"
+            >
               {[
                 ["data-pribadi", "Memuat data pribadi"],
                 ["spam", "Spam atau promosi"],
@@ -364,6 +396,7 @@ export function ContentControls({
               ].map(([reason, label]) => (
                 <DropdownMenuItem
                   key={reason}
+                  className="rounded-xl font-bold text-[#181412] focus:bg-[#fff8dc]"
                   onSelect={() =>
                     void m.run(
                       () => flagContent({ ...target, reason }),
@@ -379,18 +412,19 @@ export function ContentControls({
         )}
       </div>
       {reported && (
-        <output className="text-xs text-dim">
+        <output className="rounded-xl border-2 border-[#181412] bg-[#fff8dc] px-2.5 py-1 font-bold text-[#181412] text-xs">
           Laporan tersimpan untuk ditinjau pengelola komunitas.
         </output>
       )}
       {m.message && !deleting && (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="font-bold text-[#b42318] text-xs">
           {m.message}
         </p>
       )}
     </div>
   );
 }
+
 export function ModerationControls({
   id,
   kind,
@@ -401,9 +435,9 @@ export function ModerationControls({
   const m = useMutation();
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2.5">
         <Button
-          className="min-h-11"
+          className="comic-btn-red min-h-11 rounded-xl px-5 font-black text-xs whitespace-nowrap"
           disabled={m.pending}
           onClick={() =>
             void m.run(() => moderateContent({ id, kind, hide: true }))
@@ -412,8 +446,8 @@ export function ModerationControls({
           Sembunyikan konten
         </Button>
         <Button
-          variant="outline"
-          className="min-h-11"
+          variant="ghost"
+          className="comic-btn-white min-h-11 rounded-xl px-5 font-black text-xs whitespace-nowrap hover:bg-transparent"
           disabled={m.pending}
           onClick={() =>
             void m.run(() => moderateContent({ id, kind, hide: false }))
@@ -423,13 +457,19 @@ export function ModerationControls({
         </Button>
       </div>
       {m.message && (
-        <Alert variant="destructive">
-          <AlertDescription>{m.message}</AlertDescription>
+        <Alert
+          variant="destructive"
+          className="rounded-xl border-2 border-[#ef4423] bg-[#fff1ec] text-[#b42318]"
+        >
+          <AlertDescription className="font-bold text-[#b42318]">
+            {m.message}
+          </AlertDescription>
         </Alert>
       )}
     </div>
   );
 }
+
 export function VerificationControls({
   id,
   verified,
@@ -442,27 +482,33 @@ export function VerificationControls({
     <div className="flex flex-col gap-2">
       {verified ? (
         <Button
-          variant="outline"
-          className="min-h-11 w-fit"
+          variant="ghost"
+          className="comic-btn-yellow min-h-11 w-fit rounded-xl px-5 font-black text-xs whitespace-nowrap hover:bg-transparent"
           disabled={m.pending}
           onClick={() => void m.run(() => verifyPost({ id, value: false }))}
         >
-          <ShieldOff aria-hidden />
+          <ShieldOff aria-hidden className="size-4 stroke-[2.4]" />
           Batalkan verifikasi
         </Button>
       ) : (
         <Button
-          className="min-h-11 w-fit"
+          variant="ghost"
+          className="comic-btn-green min-h-11 w-fit rounded-xl px-5 font-black text-xs whitespace-nowrap hover:bg-transparent"
           disabled={m.pending}
           onClick={() => void m.run(() => verifyPost({ id, value: true }))}
         >
-          <ShieldCheck aria-hidden />
+          <ShieldCheck aria-hidden className="size-4 stroke-[2.4]" />
           Verifikasi kiriman
         </Button>
       )}
       {m.message && (
-        <Alert variant="destructive">
-          <AlertDescription>{m.message}</AlertDescription>
+        <Alert
+          variant="destructive"
+          className="rounded-xl border-2 border-[#ef4423] bg-[#fff1ec] text-[#b42318]"
+        >
+          <AlertDescription className="font-bold text-[#b42318]">
+            {m.message}
+          </AlertDescription>
         </Alert>
       )}
     </div>

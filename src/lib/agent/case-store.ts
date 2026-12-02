@@ -68,7 +68,7 @@ export class CaseStore {
         })),
       trace: safeTrace,
       toolCalls: trace.stages
-        .filter((s) => s.id === "verify")
+        .filter((s) => s.id === "verify" || s.id === "job-search")
         .map((s) => ({ name: s.id, ms: s.ms, status: s.status })),
     };
     if (this.cases.size >= 100 && !this.cases.has(record.id))
@@ -85,15 +85,7 @@ export class CaseStore {
   }
 }
 export const sessionCases = new CaseStore();
-type RedactedLog =
-  | string
-  | number
-  | boolean
-  | null
-  | RedactedLog[]
-  | { [key: string]: RedactedLog };
-
-export function redactLog(value: unknown): RedactedLog {
+export function redactLog(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(redactLog);
   if (value && typeof value === "object")
     return Object.fromEntries(
@@ -106,14 +98,7 @@ export function redactLog(value: unknown): RedactedLog {
           : redactLog(item),
       ]),
     );
-  if (value === null) return null;
-  if (
-    typeof value === "string" ||
-    typeof value === "number" ||
-    typeof value === "boolean"
-  )
-    return value;
-  return String(value);
+  return value;
 }
 export function caseMetrics(cases: CaseRecord[]) {
   const times = cases

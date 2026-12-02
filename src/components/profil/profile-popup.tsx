@@ -2,6 +2,7 @@
 
 import {
   ArrowLeftRight,
+  Briefcase,
   GraduationCap,
   LogOut,
   ShieldCheck,
@@ -26,6 +27,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Progress } from "@/components/ui/progress";
 import { logout } from "@/lib/auth/actions";
+import { useSavedLoker } from "@/lib/loker/use-saved";
 import { BADGE_LABEL } from "@/lib/progress";
 import { cn } from "@/lib/utils";
 
@@ -46,8 +48,8 @@ function initialsFor(nama: string): string {
  * Dashboard account popup.
  *
  * Replaces a trip to `/profil` with the parts that matter at a glance:
- * identity, learning progress, and the account actions. Progress comes from
- * the account context.
+ * identity, learning progress, saved jobs and the account actions. Progress
+ * comes from the account context; saved jobs stay on this device.
  */
 export function ProfilePopup({ className }: { className?: string }) {
   const [account, setAccount] = useState<Account | null>(null);
@@ -55,6 +57,7 @@ export function ProfilePopup({ className }: { className?: string }) {
   const [section, setSection] = useState<ProfileSection | null>(null);
   const [open, setOpen] = useState(false);
   const { progress, error: progressError, total } = useProfileProgress(open);
+  const { saved } = useSavedLoker();
 
   useEffect(() => {
     if (typeof fetch !== "function") {
@@ -85,6 +88,7 @@ export function ProfilePopup({ className }: { className?: string }) {
   const badges = Object.entries(BADGE_LABEL)
     .filter(([id]) => progress?.badges.includes(id))
     .map(([, label]) => label);
+  const latest = saved.at(0);
 
   const created = account.createdAt ? new Date(account.createdAt) : null;
   const createdLabel =
@@ -167,6 +171,28 @@ export function ProfilePopup({ className }: { className?: string }) {
 
         <DropdownMenuSeparator />
 
+        <div className="px-3 py-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="flex items-center gap-1.5 font-medium text-[11px] text-txt">
+              <Briefcase aria-hidden className="size-3.5 text-brand" />
+              Lowongan tersimpan
+            </span>
+            <span className="tabular text-[11px] text-dim">{saved.length}</span>
+          </div>
+          {latest ? (
+            <p className="mt-1.5 truncate text-[10.5px] text-dim">
+              {latest.title}
+              {latest.company ? ` · ${latest.company}` : ""}
+            </p>
+          ) : (
+            <p className="mt-1.5 text-[10.5px] text-dim">
+              Belum ada lowongan tersimpan di perangkat ini.
+            </p>
+          )}
+        </div>
+
+        <DropdownMenuSeparator />
+
         <DropdownMenuGroup className="p-1">
           <DropdownMenuItem onSelect={() => setSection("profil")}>
             <UserRound aria-hidden className="size-4" />
@@ -175,6 +201,10 @@ export function ProfilePopup({ className }: { className?: string }) {
           <DropdownMenuItem onSelect={() => setSection("kemajuan")}>
             <GraduationCap aria-hidden className="size-4" />
             Kemajuan belajar
+          </DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => setSection("loker")}>
+            <Briefcase aria-hidden className="size-4" />
+            Lowongan tersimpan
           </DropdownMenuItem>
           <DropdownMenuItem onSelect={() => setSection("privasi")}>
             <ShieldCheck aria-hidden className="size-4" />

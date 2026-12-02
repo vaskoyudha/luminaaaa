@@ -51,6 +51,7 @@ import {
   DetectionText,
   HighlightExplanation,
 } from "@/components/companion/highlight-text";
+import { LokerTool } from "@/components/companion/loker-tool";
 import type { AdvisorTrigger } from "@/components/companion/modus-advisor-panel";
 import { ModusRecommendationCard } from "@/components/companion/modus-recommendation-card";
 import { ProcessTrace } from "@/components/companion/process-trace";
@@ -116,6 +117,7 @@ import {
   wantsLinkCheck,
 } from "@/lib/companion/intent";
 import { composeReply, suggestedActions } from "@/lib/companion/reply";
+import { requestToolSummary } from "@/lib/companion/tool-client";
 import {
   isContentQuestion,
   isFollowUpQuestion,
@@ -140,6 +142,14 @@ import type { ScoreResult } from "@/lib/contracts/score";
 import type { ToolCall } from "@/lib/contracts/tool";
 import { buildEvidenceBundle } from "@/lib/evidence/bundle";
 import type { LinkVerdict } from "@/lib/link-verify/urlvet";
+import { filterPostings } from "@/lib/loker/search";
+import type {
+  LokerCorpus,
+  LokerSearchArgs,
+  LokerView,
+} from "@/lib/loker/types";
+import { useSavedLoker } from "@/lib/loker/use-saved";
+import { kalimatRekomendasi, ringkasRekomendasi } from "@/lib/loker/verdict";
 import { modusFor } from "@/lib/modus";
 import { streamOrchestrator } from "@/lib/orchestrator/client";
 import type { AgentRunSummary } from "@/lib/orchestrator/summary";
@@ -270,6 +280,8 @@ interface Turn {
    * model's voice.
    */
   failure?: VoiceOutcome;
+  /** The job-search card for this turn, when the tool ran. */
+  tool?: LokerTurnTool;
   /** The report card the model opened for the previous verdict. */
   report?: ReportTurnTool;
   /** A manual link scan the agent ran at the reader's explicit request. */
@@ -291,6 +303,15 @@ interface ReportTurnTool {
   result: ScoreResult;
   /** Channels of that verdict's explanation. */
   channels: readonly ReportChannel[];
+}
+
+interface LokerTurnTool {
+  args: LokerSearchArgs;
+  count: number;
+  total: number;
+  capped: boolean;
+  summary: string | null;
+  summaryState: "idle" | "running" | "done" | "failed";
 }
 
 /**
@@ -418,6 +439,21 @@ function titleFor(text: string, attachments: readonly Attachment[]): string {
   return base.length > 42 ? `${base.slice(0, 42).trimEnd()}…` : base;
 }
 
+const EMPTY_CORPUS: LokerCorpus = {
+  postings: [],
+  total: 0,
+  capped: false,
+};
+
+/**
+ * Deterministic copy when the summary route is offline or unconfigured. It
+ * states the count and the engine's own recommendation, nothing the card does
+ * not already show.
+ */
+function summaryFallback(postings: readonly LokerView[]): string {
+  return kalimatRekomendasi(ringkasRekomendasi(postings));
+}
+
 function failureHeadline(reason: VoiceOutcome): string {
   if (reason === "timeout") return "Model terlalu lambat menjawab.";
   if (reason === "unconfigured") return "Model belum dikonfigurasi.";
@@ -445,6 +481,7 @@ export function CompanionChat({
   session = null,
   initialPanel,
   latestRun = null,
+  corpus = EMPTY_CORPUS,
   initialModule,
   orchestrator = false,
 }: {
@@ -452,6 +489,8 @@ export function CompanionChat({
   /** Set when another surface links straight into the detector overview. */
   initialPanel?: "agen";
   latestRun?: AgentRunSummary | null;
+  /** The capped cumulative scan snapshot; the client filters it locally. */
+  corpus?: LokerCorpus;
   initialModule?: { no: number; title: string };
   /** Server-resolved flag for the real multi-agent orchestrator. */
   orchestrator?: boolean;
@@ -532,6 +571,7 @@ export function CompanionChat({
     composerObserver.current.observe(node);
   }, []);
   React.useEffect(() => () => composerObserver.current?.disconnect(), []);
+  const { saved, toggle: toggleSaved } = useSavedLoker();
 
   /*
    * The mobile drawer covers the column but not the window: Escape must close
@@ -551,6 +591,7 @@ export function CompanionChat({
   const activeId = active?.id;
   const turns = active?.turns ?? [];
   const sticky = useStickyScroll<HTMLDivElement>(active?.id);
+  const lastScrolledTool = React.useRef<string | null>(null);
   const highlightsByUserTurn = React.useMemo(() => {
     const map = new Map<number, ReturnType<typeof highlightsForUserTurn>>();
     turns.forEach((turn, index) => {
@@ -852,8 +893,47 @@ export function CompanionChat({
 
   React.useLayoutEffect(() => {
     if (turns.length === 0) return;
+    const last = turns[turns.length - 1];
+    /*
+     * A tool card is taller than the viewport. Pinning the transcript to its
+     * bottom lands the reader on the last posting and hides the filters, so
+     * bring a newly inserted card's top into view instead. Later updates
+     * (scan status, summary) must not move the reader at all.
+     */
+    if (last?.tool) {
+      const key = `${activeId}:${last.id}`;
+      if (lastScrolledTool.current === key) return;
+      let inner = 0;
+      const outer = window.requestAnimationFrame(() => {
+        /*
+         * `useStickyScroll` pins the transcript to the bottom on mount in its
+         * own frame. Run after it, otherwise the pin wins and the reader still
+         * lands on the last card. StrictMode's first effect is cancelled, so
+         * only claim the key once the frame actually scrolls.
+         */
+        inner = window.requestAnimationFrame(() => {
+          const cards =
+            document.querySelectorAll<HTMLElement>("[data-loker-tool]");
+          const card = cards[cards.length - 1];
+          const container = card?.closest<HTMLElement>('[role="log"]');
+          if (!card || !container) return;
+          lastScrolledTool.current = key;
+          const delta =
+            card.getBoundingClientRect().top -
+            container.getBoundingClientRect().top;
+          const topPadding =
+            Number.parseFloat(getComputedStyle(container).paddingTop) || 0;
+          container.scrollTop += delta - topPadding;
+        });
+      });
+      return () => {
+        window.cancelAnimationFrame(outer);
+        window.cancelAnimationFrame(inner);
+      };
+    }
+    lastScrolledTool.current = null;
     sticky.pinIfFollowing();
-  }, [turns, sticky.pinIfFollowing]);
+  }, [turns, activeId, sticky.pinIfFollowing]);
 
   const lastComposerHeight = React.useRef(composerHeight);
   React.useLayoutEffect(() => {
@@ -1780,6 +1860,12 @@ export function CompanionChat({
             ...(tutorModule ? { moduleNo: tutorModule.no } : {}),
           };
 
+          const jobToolRef: {
+            current: {
+              args: LokerSearchArgs;
+              matches: ReturnType<typeof filterPostings>;
+            } | null;
+          } = { current: null };
           let reportBlocked = false;
 
           const matchedModus =
@@ -1924,7 +2010,61 @@ export function CompanionChat({
                 return { kind: "observation", observation } as const;
               }
 
-              throw new Error("unhandled tool call");
+              const toolStarted = performance.now();
+              const matches = filterPostings(corpus.postings, call.arguments);
+              const toolMs = performance.now() - toolStarted;
+              jobToolRef.current = { args: call.arguments, matches };
+
+              const searchStage: AgentStage = {
+                id: "job-search",
+                ...STAGE_LABEL["job-search"],
+                status: "selesai",
+                findings: 0,
+                ms: toolMs,
+                note: `${matches.length} lowongan cocok`,
+              };
+
+              patchCompanion((turn) => ({
+                ...turn,
+                tool: {
+                  args: call.arguments,
+                  count: matches.length,
+                  total: corpus.total,
+                  capped: corpus.capped,
+                  summary: null,
+                  summaryState: "running",
+                },
+                trace: turn.trace
+                  ? {
+                      stages: [...turn.trace.stages, searchStage],
+                      totalMs: turn.trace.totalMs + toolMs,
+                    }
+                  : { stages: [searchStage], totalMs: toolMs },
+              }));
+
+              /*
+               * Phase 2 carries titles, companies, verdicts, and a count. The
+               * query, descriptions, apply URLs, and the saved list never enter
+               * this object, so the privacy boundary is the payload.
+               */
+              const observation: ToolObservation = {
+                name: "job_search",
+                callId: call.id,
+                arguments: call.arguments,
+                ok: true,
+                result: {
+                  count: matches.length,
+                  total: corpus.total,
+                  capped: corpus.capped,
+                  postings: matches.slice(0, 5).map((item) => ({
+                    title: item.title,
+                    company: item.company,
+                    sentinelStatus: item.sentinelStatus,
+                    luminaRisk: item.luminaRisk,
+                  })),
+                },
+              };
+              return { kind: "observation", observation } as const;
             },
           });
 
@@ -1998,6 +2138,69 @@ export function CompanionChat({
               }));
             }
             finish(loop.text, "model");
+            const jobTool = jobToolRef.current;
+            if (!jobTool) return;
+
+            /*
+             * The job summary is a second bubble only while the tool turn is
+             * still the last thing in the thread. It runs after the loop so the
+             * final answer is not pushed above its own card.
+             */
+            const { args, matches } = jobTool;
+            const summaryControl = new AbortController();
+            pendingControllers.current.add(summaryControl);
+            const summaryTimer = setTimeout(
+              () => summaryControl.abort(),
+              21000,
+            );
+            pendingTimers.current.add(summaryTimer);
+            let summary: string | null = null;
+            try {
+              summary = await requestToolSummary(
+                {
+                  count: matches.length,
+                  postings: matches.slice(0, 20).map((item) => ({
+                    title: item.title,
+                    company: item.company,
+                    sentinelStatus: item.sentinelStatus,
+                    luminaRisk: item.luminaRisk,
+                  })),
+                },
+                summaryControl.signal,
+              );
+            } finally {
+              clearTimeout(summaryTimer);
+              pendingTimers.current.delete(summaryTimer);
+              pendingControllers.current.delete(summaryControl);
+            }
+
+            const sentence = summary ?? summaryFallback(matches);
+            patchCompanion((turn) => ({
+              ...turn,
+              tool: turn.tool
+                ? {
+                    ...turn.tool,
+                    args,
+                    summary: sentence,
+                    summaryState: summary ? "done" : "failed",
+                  }
+                : undefined,
+            }));
+
+            const summaryTurn: Turn = {
+              id: id(),
+              role: "companion",
+              text: sentence,
+              at: stamp,
+            };
+            setSessions((prev) =>
+              prev.map((item) => {
+                if (item.id !== target) return item;
+                const last = item.turns[item.turns.length - 1];
+                if (last?.id !== companionId) return item;
+                return { ...item, turns: [...item.turns, summaryTurn] };
+              }),
+            );
             return;
           }
 
@@ -2046,6 +2249,7 @@ export function CompanionChat({
       active?.turns,
       activeId,
       busy,
+      corpus,
       latestExplanation,
       latestResult,
       tutorModule,
@@ -2083,6 +2287,70 @@ export function CompanionChat({
       turn.lane === "periksa" ? { force: "periksa" } : {},
     );
   };
+
+  /**
+   * The chip path: open the card with no filters and no model call.
+   *
+   * It still records a `job-search` stage, because the trace is the honest
+   * record of what ran; it simply has no detector and no language stage. The
+   * summary is skipped on purpose.
+   */
+  const openJobSearch = React.useCallback(() => {
+    if (busy || inFlight.current) return;
+    const target = activeId;
+    if (target === undefined) return;
+
+    const stamp = new Date().toISOString();
+    const started = performance.now();
+    const matches = filterPostings(corpus.postings, { query: "" });
+    const toolMs = performance.now() - started;
+
+    const searchStage: AgentStage = {
+      id: "job-search",
+      ...STAGE_LABEL["job-search"],
+      status: "selesai",
+      findings: 0,
+      ms: toolMs,
+      note: `${matches.length} lowongan cocok`,
+    };
+
+    const userTurn: Turn = {
+      id: id(),
+      role: "user",
+      text: "Cari lowongan",
+      at: stamp,
+      lane: "obrolan",
+    };
+    const cardTurn: Turn = {
+      id: id(),
+      role: "companion",
+      text: "",
+      at: stamp,
+      tool: {
+        args: { query: "" },
+        count: matches.length,
+        total: corpus.total,
+        capped: corpus.capped,
+        summary: null,
+        summaryState: "idle",
+      },
+      trace: { stages: [searchStage], totalMs: toolMs },
+    };
+
+    setSessions((prev) =>
+      prev.map((item) =>
+        item.id === target
+          ? {
+              ...item,
+              title: item.turns.length === 0 ? "Cari lowongan" : item.title,
+              time: stamp.slice(11, 16),
+              updatedAt: new Date(stamp).getTime(),
+              turns: [...item.turns, userTurn, cardTurn],
+            }
+          : item,
+      ),
+    );
+  }, [activeId, busy, corpus]);
 
   const startNew = () => {
     /*
@@ -2523,6 +2791,7 @@ export function CompanionChat({
                     initialDraft={composerSeed.text}
                     onSubmit={(text, attachments) => send(text, attachments)}
                     busy={busy}
+                    onSearchJobs={openJobSearch}
                     onStop={stop}
                     autoFocus
                     placeholder="Tempel pesan, lampirkan tangkapan layar, atau tulis pertanyaanmu…"
@@ -2746,6 +3015,19 @@ export function CompanionChat({
                             {turn.attachmentText}
                           </pre>
                         </details>
+                      ) : null}
+
+                      {turn.tool ? (
+                        <div data-loker-tool={turn.id}>
+                          <LokerTool
+                            corpus={corpus}
+                            initialArgs={turn.tool.args}
+                            summaryState={turn.tool.summaryState}
+                            canRefresh={session !== null}
+                            saved={saved}
+                            onToggleSave={toggleSaved}
+                          />
+                        </div>
                       ) : null}
 
                       {turn.linkPrompt || turn.link || turn.linkError ? (
@@ -3142,6 +3424,7 @@ export function CompanionChat({
                   <Composer
                     onSubmit={(text, attachments) => send(text, attachments)}
                     busy={busy}
+                    onSearchJobs={openJobSearch}
                     onStop={stop}
                     placeholder="Tempel pesan berikutnya…"
                   />
@@ -3173,7 +3456,7 @@ export function CompanionChat({
                     <X aria-hidden strokeWidth={2.5} className="size-4" />
                   </Button>
                 }
-                className="rounded-[22px] border-[2.5px] border-[#181412] bg-[#fffdf9]"
+                className="rounded-[22px] border-[2.5px] border-[#181412] bg-[#fffdf9] shadow-[6px_6px_0_#181412]"
                 onAskModus={(modusId, agentId) => {
                   setAdvisorTrigger({
                     modusId,
@@ -3199,7 +3482,7 @@ export function CompanionChat({
                     <X aria-hidden strokeWidth={2.5} className="size-4" />
                   </Button>
                 }
-                className="rounded-[22px] border-[2.5px] border-[#181412] bg-[#fffdf9]"
+                className="rounded-[22px] border-[2.5px] border-[#181412] bg-[#fffdf9] shadow-[6px_6px_0_#181412]"
                 evidence={evidence}
                 link={panelLink}
                 linkPending={panelLinkPending}

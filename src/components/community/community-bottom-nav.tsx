@@ -36,21 +36,13 @@ const ITEMS: {
 ];
 
 /**
- * Bottom navigation for `/komunitas`.
- *
- * It carries the shortcuts the X reference keeps in its left rail — home,
- * search, activity, saved posts, and the viewer's own history — but docks them
- * at the bottom of the timeline instead of adding a second navigation tree to
- * the shared workspace sidebar. "Kabar" opens the busiest discussions;
- * "Disimpan" lists this account's saved posts; "Riwayat" filters the feed to
- * posts owned by the signed-in account.
+ * Floating retro-comic bottom dock for `/komunitas`.
  */
 export function CommunityBottomNav({ active }: { active: CommunityNavKey }) {
-  const activeIndex = ITEMS.findIndex((item) => item.key === active);
   return (
     <nav
       aria-label="Navigasi komunitas"
-      className="sticky bottom-3 z-20 grid grid-cols-5 gap-1 rounded-[20px] border border-white/80 bg-panel/95 p-1.5 shadow-panel backdrop-blur-md"
+      className="comic-card sticky bottom-3 z-20 grid grid-cols-5 gap-1.5 rounded-[20px] bg-white/95 p-1.5 backdrop-blur-md"
     >
       {ITEMS.map(({ key, href, label, icon: Icon }) => {
         const current = key === active;
@@ -65,33 +57,22 @@ export function CommunityBottomNav({ active }: { active: CommunityNavKey }) {
                 : undefined
             }
             className={cn(
-              "relative flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-[16px] px-1 text-[11px] transition-[background-color,color] duration-150 ease-out",
+              "relative flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-[14px] px-1 text-[11px] whitespace-nowrap transition-[transform,background-color,color,box-shadow] duration-150 ease-out",
               current
-                ? "bg-gradient-to-r from-nav-active-from to-nav-active-to font-bold text-nav-active-ink"
-                : "text-dim hover:bg-brand-soft/60 hover:text-ink",
+                ? "border-2 border-[#181412] bg-[#ffd426] font-black text-[#181412] shadow-[2px_2px_0_#181412]"
+                : "border-2 border-transparent font-bold text-[#574c44] hover:border-[#181412]/25 hover:bg-[#fff8dc] hover:text-[#181412]",
             )}
           >
             <Icon
               aria-hidden
-              className={cn("size-5", current && "text-nav-active-icon")}
-              strokeWidth={1.8}
+              className="size-4.5"
+              strokeWidth={current ? 2.5 : 2}
               fill={current ? "currentColor" : "none"}
             />
             {label}
           </Link>
         );
       })}
-      {activeIndex >= 0 && (
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-x-1.5 bottom-0 grid grid-cols-5 gap-1"
-        >
-          <span
-            className="h-1 w-12 justify-self-center rounded-full bg-nav-active-icon"
-            style={{ gridColumnStart: activeIndex + 1 }}
-          />
-        </div>
-      )}
     </nav>
   );
 }

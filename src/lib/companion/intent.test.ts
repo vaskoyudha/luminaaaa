@@ -2,6 +2,7 @@ import {
   conversationIntent,
   isIncidentNarrative,
   learningModulesFor,
+  wantsJobSearch,
   wantsLinkCheck,
 } from "@/lib/companion/intent";
 import { isQuestionAbout } from "@/lib/companion/turn";
@@ -16,6 +17,7 @@ describe("conversation intent before scoring", () => {
   ])("recognises a personal incident: %s", (text) => {
     expect(isIncidentNarrative(text)).toBe(true);
     expect(conversationIntent(text)).toBe("incident");
+    expect(wantsJobSearch(text)).toBe(false);
   });
 
   it("recognises the user's request for a course", () => {
@@ -49,6 +51,14 @@ describe("conversation intent before scoring", () => {
           conversationIntent(text) !== null || isQuestionAbout(text),
       ).map(({ id }) => id),
     ).toEqual([]);
+  });
+
+  it("only authorises an explicit job search", () => {
+    expect(wantsJobSearch("cari lowongan React remote")).toBe(true);
+    expect(wantsJobSearch("ada course yg berguna ga")).toBe(false);
+    expect(wantsJobSearch("jangan cari lowongan, akun saya diretas")).toBe(
+      false,
+    );
   });
 
   it("only authorises a link scan on an explicit request with the URL", () => {

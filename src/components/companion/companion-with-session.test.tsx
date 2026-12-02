@@ -2,15 +2,16 @@ jest.mock("@/lib/auth/server-session", () => ({ getSession: jest.fn() }));
 jest.mock("@/lib/agent/runs", () => ({
   latestAgentRun: jest.fn(async () => null),
 }));
+jest.mock("@/lib/loker/store", () => ({ loadCorpus: jest.fn() }));
 jest.mock("@/components/companion/companion-chat", () => ({
   CompanionChat: (props: {
-    session: { nama: string } | null;
-    initialPanel?: string;
+    corpus: { postings: unknown[]; total: number; capped: boolean };
   }) => (
     <div
       data-testid="chat"
-      data-session={props.session?.nama ?? ""}
-      data-panel={props.initialPanel ?? ""}
+      data-total={props.corpus.total}
+      data-count={props.corpus.postings.length}
+      data-capped={String(props.corpus.capped)}
     />
   ),
 }));
@@ -18,42 +19,64 @@ jest.mock("@/components/companion/companion-chat", () => ({
 import { render, screen } from "@testing-library/react";
 import { CompanionWithSession } from "@/components/companion/companion-with-session";
 import { getSession } from "@/lib/auth/server-session";
+import { loadCorpus } from "@/lib/loker/store";
+import type { LokerView } from "@/lib/loker/types";
+
+function posting(): LokerView {
+  return {
+    urlKey: "https://example.com/1",
+    title: "Frontend Engineer",
+    company: "PT Maju",
+    location: "Jakarta",
+    salaryMin: null,
+    salaryMax: null,
+    salaryText: null,
+    tags: [],
+    description: "Membangun antarmuka.",
+    applyUrl: null,
+    source: "Jobstreet",
+    postedAt: null,
+    fetchedAt: "2026-11-09T00:00:00.000Z",
+    companyEmail: "hr@maju.co.id",
+    domainAgeDays: 400,
+    employerKnown: true,
+    sentinelStatus: "clean",
+    sentinelFlags: [],
+    trustScore: 100,
+    trustLevel: "high",
+    luminaScore: 0,
+    luminaRisk: "bersih",
+    luminaSignals: [],
+  };
+}
 
 describe("CompanionWithSession", () => {
   beforeEach(() => {
     jest.clearAllMocks();
   });
 
-  it("passes the signed-in session to the chat", async () => {
-    jest.mocked(getSession).mockResolvedValue({
-      id: "user-1",
-      nama: "Sari",
-      email: "sari@example.com",
-      created_at: "2026-01-01T00:00:00.000Z",
-      exp: 1_900_000_000,
+  it("passes the capped corpus to the chat", async () => {
+    jest.mocked(getSession).mockResolvedValue(null);
+    jest.mocked(loadCorpus).mockResolvedValue({
+      postings: [posting()],
+      total: 5,
     });
 
     render(await CompanionWithSession());
     const chat = screen.getByTestId("chat");
-    expect(chat).toHaveAttribute("data-session", "Sari");
+    expect(chat).toHaveAttribute("data-total", "5");
+    expect(chat).toHaveAttribute("data-count", "1");
+    expect(chat).toHaveAttribute("data-capped", "true");
   });
 
-  it("renders signed out when there is no session", async () => {
+  it("falls back to an empty corpus when the database is unavailable", async () => {
     jest.mocked(getSession).mockResolvedValue(null);
+    jest.mocked(loadCorpus).mockRejectedValue(new Error("down"));
 
     render(await CompanionWithSession());
     const chat = screen.getByTestId("chat");
-    expect(chat).toHaveAttribute("data-session", "");
-  });
-
-  it("opens the agent panel from the query string", async () => {
-    jest.mocked(getSession).mockResolvedValue(null);
-
-    render(
-      await CompanionWithSession({
-        searchParams: Promise.resolve({ panel: "agen" }),
-      }),
-    );
-    expect(screen.getByTestId("chat")).toHaveAttribute("data-panel", "agen");
+    expect(chat).toHaveAttribute("data-total", "0");
+    expect(chat).toHaveAttribute("data-count", "0");
+    expect(chat).toHaveAttribute("data-capped", "false");
   });
 });

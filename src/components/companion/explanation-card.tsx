@@ -23,6 +23,10 @@ import Image from "next/image";
 import Link from "next/link";
 import * as React from "react";
 import {
+  ActionTileArt,
+  FindingPatternArt,
+} from "@/components/companion/agent-illustrations";
+import {
   AGENT_REGISTRY,
   type AgentProfile,
   type DetectorAgent,
@@ -268,6 +272,7 @@ function AgentAvatar({ profile }: { profile?: AgentProfile }) {
 function actionStyle(href: string) {
   if (href.startsWith("/belajar")) {
     return {
+      kind: "belajar" as const,
       eyebrow: "Materi Belajar",
       bg: "bg-[#f3f7ff] hover:bg-[#e5efff]",
       eyebrowColor: "text-[#1f64eb]",
@@ -277,6 +282,7 @@ function actionStyle(href: string) {
   }
   if (href.startsWith("/simulasi")) {
     return {
+      kind: "simulasi" as const,
       eyebrow: "Latihan Simulasi",
       bg: "bg-[#eefcf4] hover:bg-[#dcf8e8]",
       eyebrowColor: "text-[#149e58]",
@@ -285,6 +291,7 @@ function actionStyle(href: string) {
     };
   }
   return {
+    kind: "komunitas" as const,
     eyebrow: "Diskusi Komunitas",
     bg: "bg-[#fff8ec] hover:bg-[#ffefd4]",
     eyebrowColor: "text-[#c2410c]",
@@ -476,34 +483,44 @@ export function ExplanationCard({
                         >
                           <AgentAvatar profile={profile} />
                           <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-                            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                              <span
-                                className="font-black text-[14px] text-[#181412] leading-snug"
-                                title={profile?.label}
-                              >
-                                {profile?.displayName ?? finding.agent}
-                                {profile ? (
-                                  <span className="sr-only">
-                                    {" "}
-                                    — {profile.label}
+                            <div className="flex items-start justify-between gap-2.5">
+                              <div className="min-w-0 flex-1">
+                                <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                                  <span
+                                    className="font-black text-[14px] text-[#181412] leading-snug"
+                                    title={profile?.label}
+                                  >
+                                    {profile?.displayName ?? finding.agent}
+                                    {profile ? (
+                                      <span className="sr-only">
+                                        {" "}
+                                        — {profile.label}
+                                      </span>
+                                    ) : null}
                                   </span>
-                                ) : null}
-                              </span>
-                              {profile?.label ? (
-                                <span className="font-bold text-[11.5px] text-[#5c534c]">
-                                  {profile.label}
-                                </span>
-                              ) : null}
-                            </div>
+                                  {profile?.label ? (
+                                    <span className="font-bold text-[11.5px] text-[#5c534c]">
+                                      {profile.label}
+                                    </span>
+                                  ) : null}
+                                </div>
 
-                            {sameLabel ? null : (
-                              <span
-                                className="w-fit rounded-[6px] border border-[#181412]/25 bg-[#fff3c4] px-2 py-0.5 font-extrabold text-[11.5px] text-[#181412] leading-snug"
-                                data-finding-signal
-                              >
-                                {finding.point.signal}
-                              </span>
-                            )}
+                                {sameLabel ? null : (
+                                  <span
+                                    className="mt-1 inline-block font-mono font-extrabold text-[11px] text-[#9a4a08] leading-snug"
+                                    data-finding-signal
+                                  >
+                                    {finding.point.signal}
+                                  </span>
+                                )}
+                              </div>
+
+                              <FindingPatternArt
+                                pattern={finding.point.pattern}
+                                signal={finding.point.signal}
+                                className="size-9 shrink-0"
+                              />
+                            </div>
 
                             <span className="font-bold text-[14.5px] text-[#181412] leading-snug">
                               {finding.point.point}
@@ -513,7 +530,7 @@ export function ExplanationCard({
                             </span>
 
                             {finding.point.watchout ? (
-                              <span className="rounded-[8px] border-l-4 border-[#f04c2c] bg-[#fff5f2] px-2.5 py-1.5 font-semibold text-[12.5px] text-[#991b1b] leading-snug">
+                              <span className="rounded-[10px] bg-[#fff3f0] px-3 py-1.5 font-semibold text-[12.5px] text-[#991b1b] leading-snug">
                                 Perhatikan: {finding.point.watchout}
                               </span>
                             ) : null}
@@ -624,261 +641,299 @@ export function ExplanationCard({
           initial={reduced ? false : { opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.24, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-          className="comic-card overflow-hidden bg-[#fffdf9]"
+          className="relative pt-3.5"
         >
-          <div aria-hidden className="comic-checker-strip h-2.5 w-full" />
+          {/* Centered top-edge riveted golden plaque (zero repetitive checkered strip) */}
+          <div className="pointer-events-none relative z-20 -mb-3.5 flex justify-center px-3">
+            <span className="comic-sticker pointer-events-auto inline-flex items-center gap-2 rounded-full bg-gradient-to-b from-[#ffeb5e] via-[#ffd426] to-[#f0b100] px-5 py-1 font-black text-[#181412] text-[10.5px] uppercase tracking-[0.12em]">
+              <span
+                aria-hidden
+                className="size-1.5 shrink-0 rounded-full border-[1.5px] border-[#181412] bg-white"
+              />
+              Langkah Aman &amp; Tindak Lanjut
+              <span
+                aria-hidden
+                className="size-1.5 shrink-0 rounded-full border-[1.5px] border-[#181412] bg-white"
+              />
+            </span>
+          </div>
 
-          <div className="divide-y-2 divide-[#181412]/12">
-            {/* 3A. Periksa sendiri — Interactive Checklist */}
-            {checks.length > 0 ? (
-              <div className="bg-[#fffaf0] px-4 py-4 sm:px-5">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <ShieldCheck
-                      aria-hidden
-                      className="size-4.5 shrink-0 text-[#149e58]"
+          <div className="comic-card overflow-hidden bg-[#fffdf9]">
+            <div className="divide-y-2 divide-[#181412]/12">
+              {/* 3A. Periksa sendiri — Interactive Checklist */}
+              {checks.length > 0 ? (
+                <div className="bg-[#fffaf0] px-4 pt-7 pb-4 sm:px-5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <ShieldCheck
+                        aria-hidden
+                        className="size-4.5 shrink-0 text-[#149e58]"
+                      />
+                      <h3 className="font-black text-[15px] text-[#181412]">
+                        Periksa sendiri
+                      </h3>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      {narratedChecks.length > 0 ? (
+                        <span className="tabular rounded-[7px] border-2 border-[#181412] bg-[#ffd426] px-2 py-0.5 font-mono font-black text-[11px] text-[#181412]">
+                          {narratedChecks.length} langkah
+                        </span>
+                      ) : null}
+                      <span className="font-mono text-[11.5px] font-extrabold text-[#149e58] tabular-nums">
+                        {completedChecks}/{checks.length} dicek
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Live tactile progress bar */}
+                  <div
+                    aria-hidden
+                    className="mt-2.5 h-2 w-full overflow-hidden rounded-full border border-[#181412]/25 bg-white"
+                  >
+                    <div
+                      className="h-full bg-[#149e58] transition-all duration-300"
+                      style={{ width: `${checkPercent}%` }}
                     />
-                    <h3 className="font-black text-[15px] text-[#181412]">
-                      Periksa sendiri
+                  </div>
+
+                  <ol className="mt-3 divide-y divide-[#181412]/10">
+                    {checks.map((step, index) => {
+                      const checked = Boolean(checkedSteps[index]);
+                      const profile = step.agentId
+                        ? AGENT_REGISTRY[step.agentId]
+                        : undefined;
+                      return (
+                        <li
+                          key={`${step.do}-${index}`}
+                          data-self-check
+                          data-check-agent={step.agentId ?? "fallback"}
+                          style={{
+                            animationDelay: `${Math.min(index, 8) * 70}ms`,
+                          }}
+                          className="motion-safe:animate-[finding-in_360ms_ease-out_both] py-2 first:pt-0 last:pb-0"
+                        >
+                          <button
+                            type="button"
+                            aria-pressed={checked}
+                            onClick={() =>
+                              setCheckedSteps((prev) => ({
+                                ...prev,
+                                [index]: !prev[index],
+                              }))
+                            }
+                            className="group flex min-h-11 w-full cursor-pointer items-start gap-3 rounded-[10px] px-1.5 py-1 text-left transition-colors hover:bg-[#fcf6e8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1f64eb]"
+                          >
+                            <span
+                              aria-hidden
+                              className={cn(
+                                "mt-0.5 inline-flex size-6 shrink-0 items-center justify-center rounded-[7px] border-2 border-[#181412] font-mono text-[11px] font-black transition-all",
+                                checked
+                                  ? "bg-[#149e58] text-white shadow-[1.5px_1.5px_0_#181412]"
+                                  : "bg-white text-[#181412] group-hover:bg-[#ffd426]",
+                              )}
+                            >
+                              {checked ? (
+                                <Check strokeWidth={3} className="size-3.5" />
+                              ) : (
+                                index + 1
+                              )}
+                            </span>
+
+                            <span className="min-w-0 flex-1">
+                              <span
+                                className={cn(
+                                  "block font-bold text-[13.5px] leading-snug text-[#181412]",
+                                  checked && "text-[#5c534c] line-through",
+                                )}
+                              >
+                                {step.do}
+                              </span>
+                              <span className="mt-0.5 block text-[12px] text-[#5c534c] leading-snug">
+                                {step.why}
+                              </span>
+                              {step.agent ? (
+                                <span className="mt-1 inline-flex items-center gap-1.5 text-[11px] font-bold text-[#5c534c]">
+                                  {profile?.portrait ? (
+                                    <Image
+                                      alt=""
+                                      className="size-4 rounded-[4px] border border-[#181412] object-cover"
+                                      height={16}
+                                      src={profile.portrait}
+                                      width={16}
+                                      referrerPolicy="no-referrer"
+                                    />
+                                  ) : null}
+                                  Dari {profile?.displayName ?? step.agent}
+                                </span>
+                              ) : null}
+                            </span>
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ol>
+                </div>
+              ) : null}
+
+              {/* 3B. Unified Belajar, Simulasi & Komunitas 3D Comic Launch Strip */}
+              {actions.length > 0 ? (
+                <div
+                  className={cn(
+                    "grid divide-y-2 divide-[#181412]/12 sm:divide-x-2 sm:divide-y-0",
+                    checks.length === 0 && "pt-3.5",
+                    actions.length >= 3
+                      ? "sm:grid-cols-3"
+                      : actions.length === 2
+                        ? "sm:grid-cols-2"
+                        : "grid-cols-1",
+                  )}
+                >
+                  {actions.map((action) => {
+                    const style = actionStyle(action.href);
+                    const Icon = style.Icon;
+                    return (
+                      <Link
+                        key={action.href}
+                        href={action.href}
+                        className={cn(
+                          "group relative flex min-h-16 items-center justify-between gap-2.5 overflow-hidden px-4 py-3.5 transition-colors",
+                          style.bg,
+                        )}
+                      >
+                        <div className="flex min-w-0 items-center gap-2.5">
+                          <ActionTileArt
+                            kind={style.kind}
+                            className="size-9 shrink-0 transition-transform duration-200 group-hover:-rotate-3 group-hover:scale-105"
+                          />
+                          <div className="min-w-0">
+                            <span
+                              className={cn(
+                                "flex items-center gap-1 text-[10px] font-black uppercase tracking-wider",
+                                style.eyebrowColor,
+                              )}
+                            >
+                              <Icon aria-hidden className="size-3 shrink-0" />
+                              {style.eyebrow}
+                            </span>
+                            <p className="mt-0.5 font-black text-[13px] leading-snug text-[#181412]">
+                              {action.label}
+                            </p>
+                          </div>
+                        </div>
+                        <span
+                          aria-hidden
+                          className={cn(
+                            "comic-num-tile inline-flex size-8 shrink-0 items-center justify-center rounded-[9px] text-white transition-transform group-hover:translate-x-0.5",
+                            style.tileBg,
+                          )}
+                        >
+                          <ArrowRight className="size-4" />
+                        </span>
+                      </Link>
+                    );
+                  })}
+                </div>
+              ) : null}
+
+              {/* 3C. Kalau sudah terlanjur — Official Channels + Report Template */}
+              {report.length > 0 && !hideReport ? (
+                <div
+                  className={cn(
+                    "bg-[#fff5f2] px-4 py-4 sm:px-5",
+                    checks.length === 0 && actions.length === 0 && "pt-7",
+                  )}
+                >
+                  <div className="flex items-center gap-2">
+                    <ShieldAlert
+                      aria-hidden
+                      className="size-4.5 shrink-0 text-[#b91c1c]"
+                    />
+                    <h3 className="font-black text-[15px] text-[#991b1b]">
+                      Kalau sudah terlanjur
                     </h3>
                   </div>
 
-                  <div className="flex items-center gap-2">
-                    {narratedChecks.length > 0 ? (
-                      <span className="tabular rounded-[7px] border-2 border-[#181412] bg-[#ffd426] px-2 py-0.5 font-mono font-black text-[11px] text-[#181412]">
-                        {narratedChecks.length} langkah
-                      </span>
-                    ) : null}
-                    <span className="font-mono text-[11.5px] font-extrabold text-[#149e58] tabular-nums">
-                      {completedChecks}/{checks.length} dicek
-                    </span>
-                  </div>
-                </div>
-
-                {/* Live tactile progress bar */}
-                <div
-                  aria-hidden
-                  className="mt-2.5 h-2 w-full overflow-hidden rounded-full border border-[#181412]/25 bg-white"
-                >
-                  <div
-                    className="h-full bg-[#149e58] transition-all duration-300"
-                    style={{ width: `${checkPercent}%` }}
-                  />
-                </div>
-
-                <ol className="mt-3 divide-y divide-[#181412]/10">
-                  {checks.map((step, index) => {
-                    const checked = Boolean(checkedSteps[index]);
-                    const profile = step.agentId
-                      ? AGENT_REGISTRY[step.agentId]
-                      : undefined;
-                    return (
-                      <li
-                        key={`${step.do}-${index}`}
-                        data-self-check
-                        data-check-agent={step.agentId ?? "fallback"}
-                        style={{
-                          animationDelay: `${Math.min(index, 8) * 70}ms`,
-                        }}
-                        className="motion-safe:animate-[finding-in_360ms_ease-out_both] py-2 first:pt-0 last:pb-0"
-                      >
-                        <button
-                          type="button"
-                          aria-pressed={checked}
-                          onClick={() =>
-                            setCheckedSteps((prev) => ({
-                              ...prev,
-                              [index]: !prev[index],
-                            }))
-                          }
-                          className="group flex min-h-11 w-full cursor-pointer items-start gap-3 rounded-[10px] px-1.5 py-1 text-left transition-colors hover:bg-[#fcf6e8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1f64eb]"
+                  <ul className="mt-3 grid gap-3 sm:grid-cols-2">
+                    {report.map((channel) => {
+                      const contacts = REPORT_CONTACTS[channel.id] ?? [];
+                      return (
+                        <li
+                          key={channel.href}
+                          className="flex flex-col justify-between gap-2 rounded-[12px] border border-[#181412]/15 bg-white/90 p-3.5"
                         >
-                          <span
-                            aria-hidden
-                            className={cn(
-                              "mt-0.5 inline-flex size-6 shrink-0 items-center justify-center rounded-[7px] border-2 border-[#181412] font-mono text-[11px] font-black transition-all",
-                              checked
-                                ? "bg-[#149e58] text-white shadow-[1.5px_1.5px_0_#181412]"
-                                : "bg-white text-[#181412] group-hover:bg-[#ffd426]",
-                            )}
-                          >
-                            {checked ? (
-                              <Check strokeWidth={3} className="size-3.5" />
-                            ) : (
-                              index + 1
-                            )}
-                          </span>
-
-                          <span className="min-w-0 flex-1">
-                            <span
-                              className={cn(
-                                "block font-bold text-[13.5px] leading-snug text-[#181412]",
-                                checked && "text-[#5c534c] line-through",
-                              )}
+                          <div>
+                            <a
+                              href={channel.href}
+                              target="_blank"
+                              rel="noreferrer noopener"
+                              className="inline-flex items-center gap-1.5 font-black text-[13.5px] text-[#181412] underline decoration-[#f04c2c]/70 decoration-2 underline-offset-2 hover:text-[#d42b08]"
                             >
-                              {step.do}
-                            </span>
-                            <span className="mt-0.5 block text-[12px] text-[#5c534c] leading-snug">
-                              {step.why}
-                            </span>
-                            {step.agent ? (
-                              <span className="mt-1 inline-flex items-center gap-1.5 text-[11px] font-bold text-[#5c534c]">
-                                {profile?.portrait ? (
-                                  <Image
-                                    alt=""
-                                    className="size-4 rounded-[4px] border border-[#181412] object-cover"
-                                    height={16}
-                                    src={profile.portrait}
-                                    width={16}
-                                    referrerPolicy="no-referrer"
-                                  />
-                                ) : null}
-                                Dari {profile?.displayName ?? step.agent}
-                              </span>
-                            ) : null}
-                          </span>
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ol>
-              </div>
-            ) : null}
-
-            {/* 3B. Unified Belajar, Simulasi & Komunitas 3D Comic Launch Strip */}
-            {actions.length > 0 ? (
-              <div
-                className={cn(
-                  "grid divide-y-2 divide-[#181412]/12 sm:divide-x-2 sm:divide-y-0",
-                  actions.length >= 3
-                    ? "sm:grid-cols-3"
-                    : actions.length === 2
-                      ? "sm:grid-cols-2"
-                      : "grid-cols-1",
-                )}
-              >
-                {actions.map((action) => {
-                  const style = actionStyle(action.href);
-                  const Icon = style.Icon;
-                  return (
-                    <Link
-                      key={action.href}
-                      href={action.href}
-                      className={cn(
-                        "group relative flex min-h-16 items-center justify-between gap-2.5 overflow-hidden px-4 py-3.5 transition-colors",
-                        style.bg,
-                      )}
-                    >
-                      <div className="min-w-0">
-                        <span
-                          className={cn(
-                            "flex items-center gap-1.5 text-[10.5px] font-black uppercase tracking-wider",
-                            style.eyebrowColor,
-                          )}
-                        >
-                          <Icon aria-hidden className="size-3.5 shrink-0" />
-                          {style.eyebrow}
-                        </span>
-                        <p className="mt-0.5 font-black text-[13.5px] leading-snug text-[#181412]">
-                          {action.label}
-                        </p>
-                      </div>
-                      <span
-                        aria-hidden
-                        className={cn(
-                          "comic-num-tile inline-flex size-8 shrink-0 items-center justify-center rounded-[9px] text-white transition-transform group-hover:translate-x-0.5",
-                          style.tileBg,
-                        )}
-                      >
-                        <ArrowRight className="size-4" />
-                      </span>
-                    </Link>
-                  );
-                })}
-              </div>
-            ) : null}
-
-            {/* 3C. Kalau sudah terlanjur — Official Channels + Report Template */}
-            {report.length > 0 && !hideReport ? (
-              <div className="bg-[#fff5f2] px-4 py-4 sm:px-5">
-                <div className="flex items-center gap-2">
-                  <ShieldAlert
-                    aria-hidden
-                    className="size-4.5 shrink-0 text-[#b91c1c]"
-                  />
-                  <h3 className="font-black text-[15px] text-[#991b1b]">
-                    Kalau sudah terlanjur
-                  </h3>
-                </div>
-
-                <ul className="mt-3 grid gap-3 sm:grid-cols-2">
-                  {report.map((channel) => {
-                    const contacts = REPORT_CONTACTS[channel.id] ?? [];
-                    return (
-                      <li
-                        key={channel.href}
-                        className="flex flex-col justify-between gap-2 rounded-[12px] border-2 border-[#181412]/18 bg-white p-3"
-                      >
-                        <div>
-                          <a
-                            href={channel.href}
-                            target="_blank"
-                            rel="noreferrer noopener"
-                            className="inline-flex items-center gap-1.5 font-black text-[13.5px] text-[#181412] underline decoration-[#f04c2c]/70 decoration-2 underline-offset-2 hover:text-[#d42b08]"
-                          >
-                            {channel.label}
-                            <ExternalLink
-                              aria-hidden
-                              strokeWidth={2}
-                              className="size-3.5 shrink-0"
-                            />
-                          </a>
-                          <p className="mt-1 text-[#5c534c] text-xs leading-snug">
-                            {channel.note}
-                          </p>
-                        </div>
-
-                        {contacts.length > 0 ? (
-                          <div className="flex flex-wrap gap-1.5 pt-1">
-                            {contacts.slice(0, 2).map((contact) => {
-                              const href = contactHref(contact);
-                              if (!href) return null;
-                              return (
-                                <a
-                                  key={`${channel.id}-${contact.kind}-${contact.value}`}
-                                  href={href}
-                                  target={
-                                    contact.kind === "form" ||
-                                    contact.kind === "wa"
-                                      ? "_blank"
-                                      : undefined
-                                  }
-                                  rel={
-                                    contact.kind === "form" ||
-                                    contact.kind === "wa"
-                                      ? "noreferrer noopener"
-                                      : undefined
-                                  }
-                                  className="inline-flex min-h-8 items-center gap-1 rounded-[8px] border-2 border-[#181412] bg-[#fcf6e8] px-2.5 py-1 text-[11px] font-extrabold text-[#181412] transition-colors hover:bg-[#ffd426] whitespace-nowrap"
-                                >
-                                  <ContactIcon kind={contact.kind} />
-                                  <span>{contactDisplay(contact)}</span>
-                                </a>
-                              );
-                            })}
+                              {channel.label}
+                              <ExternalLink
+                                aria-hidden
+                                strokeWidth={2}
+                                className="size-3.5 shrink-0"
+                              />
+                            </a>
+                            <p className="mt-1 text-[#5c534c] text-xs leading-snug">
+                              {channel.note}
+                            </p>
                           </div>
-                        ) : null}
-                      </li>
-                    );
-                  })}
-                </ul>
 
-                <ReportTemplate result={result} channels={report} />
-              </div>
-            ) : null}
+                          {contacts.length > 0 ? (
+                            <div className="flex flex-wrap gap-1.5 pt-1">
+                              {contacts.slice(0, 2).map((contact) => {
+                                const href = contactHref(contact);
+                                if (!href) return null;
+                                return (
+                                  <a
+                                    key={`${channel.id}-${contact.kind}-${contact.value}`}
+                                    href={href}
+                                    target={
+                                      contact.kind === "form" ||
+                                      contact.kind === "wa"
+                                        ? "_blank"
+                                        : undefined
+                                    }
+                                    rel={
+                                      contact.kind === "form" ||
+                                      contact.kind === "wa"
+                                        ? "noreferrer noopener"
+                                        : undefined
+                                    }
+                                    className="inline-flex min-h-8 items-center gap-1 rounded-[8px] border-2 border-[#181412] bg-[#fcf6e8] px-2.5 py-1 text-[11px] font-extrabold text-[#181412] transition-colors hover:bg-[#ffd426] whitespace-nowrap"
+                                  >
+                                    <ContactIcon kind={contact.kind} />
+                                    <span>{contactDisplay(contact)}</span>
+                                  </a>
+                                );
+                              })}
+                            </div>
+                          ) : null}
+                        </li>
+                      );
+                    })}
+                  </ul>
 
-            {/* 3D. Optional embedded VerificationControls + Export Trace */}
-            {footerSlot ? <div>{footerSlot}</div> : null}
+                  <ReportTemplate result={result} channels={report} />
+                </div>
+              ) : null}
+
+              {/* 3D. Optional embedded VerificationControls + Export Trace */}
+              {footerSlot ? (
+                <div
+                  className={cn(
+                    checks.length === 0 &&
+                      actions.length === 0 &&
+                      !(report.length > 0 && !hideReport) &&
+                      "pt-4",
+                  )}
+                >
+                  {footerSlot}
+                </div>
+              ) : null}
+            </div>
           </div>
         </motion.section>
       ) : null}

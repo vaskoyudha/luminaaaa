@@ -1,15 +1,6 @@
 "use client";
-import {
-  Globe2,
-  ImagePlus,
-  ListChecks,
-  Loader2,
-  type LucideIcon,
-  MapPin,
-  Paperclip,
-  Send,
-  Smile,
-} from "lucide-react";
+
+import { Globe2, Loader2, Send, ShieldAlert, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
@@ -32,35 +23,9 @@ import {
   type CommunityPost,
   type CommunityReply,
 } from "@/lib/community/schema";
+import { cn } from "@/lib/utils";
 
-/**
- * Composer toolbar icon. Attachments are not accepted by the post contract yet,
- * so these stay disabled with an explicit accessible name instead of pretending
- * to upload a file that would be dropped on submit.
- */
-function ToolbarIcon({
-  label,
-  icon: Icon,
-}: {
-  label: string;
-  icon: LucideIcon;
-}) {
-  return (
-    <Button
-      type="button"
-      variant="ghost"
-      size="icon"
-      disabled
-      aria-label={label}
-      title={label}
-      className="size-9 rounded-full text-brand-ink"
-    >
-      <Icon aria-hidden />
-    </Button>
-  );
-}
-
-/** Port of the clone's Input grid and public composer, using Lumina actions. */
+/** Tactile comic quick-composer on the community timeline. */
 export function TimelineComposer({
   canWrite,
   viewerName,
@@ -73,9 +38,12 @@ export function TimelineComposer({
   const [category, setCategory] = useState<Category>("modus-baru");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
+  const charCount = body.trim().length;
+  const ready = charCount >= 30;
+
   return (
     <form
-      className="grid min-w-0 grid-cols-[2.5rem_minmax(0,1fr)] gap-3 border-b border-line px-4 py-4"
+      className="comic-halftone-cream grid min-w-0 grid-cols-[2.75rem_minmax(0,1fr)] gap-3 border-[#181412] border-b-[2.5px] px-4 py-4 sm:px-5"
       onSubmit={async (event) => {
         event.preventDefault();
         if (pending || !canWrite) return;
@@ -103,10 +71,10 @@ export function TimelineComposer({
         }
       }}
     >
-      <Avatar className="size-10">
-        <AvatarFallback className="bg-panel-2 text-txt">
+      <Avatar className="comic-num-tile size-11 shrink-0 rounded-xl">
+        <AvatarFallback className="rounded-xl bg-[#ffd426] font-black text-[#181412] text-sm">
           {viewerName?.trim().charAt(0).toUpperCase() || (
-            <Globe2 aria-hidden className="size-5" />
+            <Globe2 aria-hidden className="size-5 stroke-[2.2]" />
           )}
         </AvatarFallback>
       </Avatar>
@@ -116,26 +84,28 @@ export function TimelineComposer({
             <label htmlFor="timeline-body" className="sr-only">
               Apa yang sedang terjadi?
             </label>
-            <Textarea
-              id="timeline-body"
-              value={body}
-              onChange={(e) => setBody(e.target.value)}
-              placeholder="Apa yang sedang terjadi?"
-              required
-              minLength={30}
-              maxLength={6000}
-              rows={2}
-              disabled={pending}
-              className="min-h-20 resize-y rounded-none border-0 bg-transparent px-0 py-2 text-base shadow-none ring-0 focus-visible:ring-0"
-            />
-            <div className="flex min-w-0 flex-wrap items-center gap-1 border-t border-line pt-2">
-              <label className="min-w-0 text-xs text-brand-ink">
+            <div className="rounded-2xl border-2 border-[#181412] bg-white px-3.5 py-2 shadow-[2.5px_2.5px_0_#181412] focus-within:ring-2 focus-within:ring-[#ffd426]">
+              <Textarea
+                id="timeline-body"
+                value={body}
+                onChange={(e) => setBody(e.target.value)}
+                placeholder="Apa yang sedang terjadi?"
+                required
+                minLength={30}
+                maxLength={6000}
+                rows={2}
+                disabled={pending}
+                className="min-h-20 resize-y rounded-none border-0 bg-transparent px-0 py-1 font-medium text-[#181412] text-base shadow-none ring-0 placeholder:font-medium placeholder:text-[#7a6f68] focus-visible:ring-0"
+              />
+            </div>
+            <div className="mt-3 flex min-w-0 flex-wrap items-center gap-2">
+              <label className="min-w-0 text-xs">
                 <span className="sr-only">Jenis diskusi</span>
                 <select
                   value={category}
                   onChange={(e) => setCategory(e.target.value as Category)}
                   disabled={pending}
-                  className="mr-1 min-h-9 max-w-full rounded-full border border-line bg-panel-2 px-3 font-medium text-txt"
+                  className="min-h-10 max-w-full cursor-pointer rounded-xl border-2 border-[#181412] bg-[#fff8dc] px-3 font-extrabold text-[#181412] text-xs shadow-[2px_2px_0_#181412] outline-none focus-visible:ring-2 focus-visible:ring-[#1f64eb]"
                 >
                   {Object.entries(CATEGORIES).map(([key, c]) => (
                     <option key={key} value={key}>
@@ -144,50 +114,59 @@ export function TimelineComposer({
                   ))}
                 </select>
               </label>
-              <ToolbarIcon
-                label="Lampiran gambar belum tersedia"
-                icon={ImagePlus}
-              />
-              <ToolbarIcon
-                label="Lampiran berkas belum tersedia"
-                icon={Paperclip}
-              />
-              <ToolbarIcon label="Emoji belum tersedia" icon={Smile} />
-              <ToolbarIcon label="Lokasi belum tersedia" icon={MapPin} />
-              <ToolbarIcon
-                label="Jajak pendapat belum tersedia"
-                icon={ListChecks}
-              />
+              <span
+                className={cn(
+                  "tabular font-bold text-xs",
+                  ready ? "text-[#15803d]" : "text-[#6b5e55]",
+                )}
+              >
+                {charCount}/30+ karakter
+              </span>
               <Button
                 type="submit"
-                disabled={pending || body.trim().length < 30}
-                className="ml-auto min-h-9 rounded-full px-4 font-semibold"
+                disabled={pending || !ready}
+                className="comic-btn-red ml-auto min-h-10 rounded-xl px-5 font-black text-xs whitespace-nowrap disabled:opacity-50"
               >
+                {pending ? (
+                  <Loader2 aria-hidden className="size-3.5 animate-spin" />
+                ) : (
+                  <Send aria-hidden className="size-3.5 stroke-[2.5]" />
+                )}
                 {pending ? "Mengirim…" : "Posting"}
               </Button>
             </div>
-            <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-xs leading-relaxed text-dim">
-              <Globe2 aria-hidden className="size-3.5 text-brand-ink" />
+            <p className="mt-2.5 flex flex-wrap items-center gap-x-1.5 font-semibold text-[#574c44] text-xs leading-relaxed">
+              <Globe2
+                aria-hidden
+                className="size-3.5 shrink-0 text-[#1f64eb]"
+              />
               Semua orang dapat membaca · minimal 30 karakter. Samarkan data
               pribadi; nama tampil publik.
             </p>
           </>
         ) : (
-          <div className="py-2">
-            <p className="text-base text-dim">Apa yang sedang terjadi?</p>
-            <p className="mt-2 text-sm text-dim">
+          <div className="rounded-2xl border-2 border-[#181412] bg-white p-4 shadow-[3px_3px_0_#181412]">
+            <p className="font-black text-[#181412] text-base">
+              Apa yang sedang terjadi?
+            </p>
+            <p className="mt-1 font-semibold text-[#574c44] text-sm">
               Masuk untuk berbagi cerita. Semua orang bisa membaca.
             </p>
             <Button
               asChild
-              className="mt-3 min-h-11 rounded-full px-4 font-semibold"
+              className="comic-btn-red mt-3 min-h-11 rounded-xl px-5 font-black text-xs whitespace-nowrap"
             >
-              <Link href="/masuk">Masuk untuk berdiskusi</Link>
+              <Link href="/masuk" data-pressable>
+                Masuk untuk berdiskusi
+              </Link>
             </Button>
           </div>
         )}
         {error && (
-          <p role="alert" className="mt-3 text-sm text-danger">
+          <p
+            role="alert"
+            className="mt-3 rounded-xl border-2 border-[#ef4423] bg-[#fff1ec] px-3 py-2 font-bold text-[#b42318] text-sm"
+          >
             {error}
           </p>
         )}
@@ -241,25 +220,41 @@ export function PostEditor({
       }}
     >
       <FieldSet>
-        <FieldLegend variant="label">Jenis diskusi</FieldLegend>
-        <div className="flex flex-wrap gap-2">
-          {Object.entries(CATEGORIES).map(([key, c]) => (
-            <Button
-              key={key}
-              type="button"
-              variant={category === key ? "default" : "outline"}
-              aria-pressed={category === key}
-              className="min-h-11 rounded-full"
-              onClick={() => setCategory(key as Category)}
-            >
-              {c.label}
-            </Button>
-          ))}
+        <FieldLegend
+          variant="label"
+          className="font-black text-[#181412] text-sm"
+        >
+          Jenis diskusi
+        </FieldLegend>
+        <div className="flex flex-wrap gap-2.5">
+          {Object.entries(CATEGORIES).map(([key, c]) => {
+            const active = category === key;
+            return (
+              <Button
+                key={key}
+                type="button"
+                variant="ghost"
+                aria-pressed={active}
+                className={cn(
+                  "min-h-11 rounded-xl px-4 font-black text-xs whitespace-nowrap hover:bg-transparent",
+                  active ? "comic-btn-dark" : "comic-btn-white",
+                )}
+                onClick={() => setCategory(key as Category)}
+              >
+                {c.label}
+              </Button>
+            );
+          })}
         </div>
-        <FieldDescription>{CATEGORIES[category].description}</FieldDescription>
+        <FieldDescription className="font-semibold text-[#574c44]">
+          {CATEGORIES[category].description}
+        </FieldDescription>
       </FieldSet>
+
       <Field>
-        <FieldLabel htmlFor="post-title">Judul diskusi</FieldLabel>
+        <FieldLabel htmlFor="post-title" className="font-black text-[#181412]">
+          Judul diskusi
+        </FieldLabel>
         <Input
           id="post-title"
           value={title}
@@ -268,14 +263,17 @@ export function PostEditor({
           minLength={10}
           maxLength={140}
           placeholder="Contoh: Ada pesan kurir meminta instal file APK"
-          className="min-h-11"
+          className="min-h-11 rounded-xl border-2 border-[#181412] bg-[#fffdf7] font-semibold text-[#181412] shadow-[2.5px_2.5px_0_#181412] placeholder:font-medium placeholder:text-[#7a6f68] focus-visible:bg-white focus-visible:ring-2 focus-visible:ring-[#ffd426]"
         />
-        <FieldDescription>
+        <FieldDescription className="font-semibold text-[#574c44]">
           10–140 karakter. Sebutkan polanya, hindari data pribadi.
         </FieldDescription>
       </Field>
+
       <Field>
-        <FieldLabel htmlFor="post-body">Ceritakan konteksnya</FieldLabel>
+        <FieldLabel htmlFor="post-body" className="font-black text-[#181412]">
+          Ceritakan konteksnya
+        </FieldLabel>
         <Textarea
           id="post-body"
           value={body}
@@ -285,15 +283,18 @@ export function PostEditor({
           maxLength={6000}
           rows={9}
           placeholder="Apa yang terjadi? Bagaimana cara pelaku menghubungi? Apa yang ingin kamu tanyakan atau bagikan?"
-          className="min-h-48 resize-y"
+          className="min-h-48 resize-y rounded-2xl border-2 border-[#181412] bg-[#fffdf7] font-medium text-[#181412] shadow-[2.5px_2.5px_0_#181412] placeholder:font-medium placeholder:text-[#7a6f68] focus-visible:bg-white focus-visible:ring-2 focus-visible:ring-[#ffd426]"
         />
-        <FieldDescription>
+        <FieldDescription className="font-semibold text-[#574c44]">
           Samarkan nama, nomor telepon, rekening, dan data korban. Jangan tulis
           OTP atau password.
         </FieldDescription>
       </Field>
+
       <Field>
-        <FieldLabel htmlFor="post-source">Tautan sumber (opsional)</FieldLabel>
+        <FieldLabel htmlFor="post-source" className="font-black text-[#181412]">
+          Tautan sumber (opsional)
+        </FieldLabel>
         <Input
           id="post-source"
           type="url"
@@ -301,32 +302,42 @@ export function PostEditor({
           onChange={(e) => setSourceUrl(e.target.value)}
           maxLength={1000}
           placeholder="https://sumber-resmi..."
-          className="min-h-11"
+          className="min-h-11 rounded-xl border-2 border-[#181412] bg-[#fffdf7] font-semibold text-[#181412] shadow-[2.5px_2.5px_0_#181412] placeholder:font-medium placeholder:text-[#7a6f68] focus-visible:bg-white focus-visible:ring-2 focus-visible:ring-[#ffd426]"
         />
-        <FieldDescription>
+        <FieldDescription className="font-semibold text-[#574c44]">
           Tambahkan berita atau informasi resmi bila tersedia.
         </FieldDescription>
       </Field>
-      <Alert>
-        <AlertDescription>
+
+      <Alert className="comic-card-sm rounded-2xl bg-[#fff8dc] text-[#181412]">
+        <ShieldAlert aria-hidden className="size-4 text-[#ef4423]" />
+        <AlertDescription className="font-semibold text-[#4a433e]">
           Topik dan nama tampilanmu akan terlihat publik. Email akun tidak
           ditampilkan. Teks pemeriksaan Companion tidak disalin otomatis.
         </AlertDescription>
       </Alert>
+
       {error && (
-        <Alert variant="destructive" role="alert">
-          <AlertDescription>{error}</AlertDescription>
+        <Alert
+          variant="destructive"
+          role="alert"
+          className="rounded-2xl border-2 border-[#ef4423] bg-[#fff1ec] text-[#b42318] shadow-[3px_3px_0_#181412]"
+        >
+          <AlertDescription className="font-bold text-[#b42318]">
+            {error}
+          </AlertDescription>
         </Alert>
       )}
+
       <Button
         type="submit"
         disabled={pending}
-        className="min-h-11 w-full rounded-full sm:w-fit"
+        className="comic-btn-red min-h-12 w-full rounded-2xl px-6 font-black text-sm whitespace-nowrap sm:w-fit"
       >
         {pending ? (
-          <Loader2 aria-hidden className="animate-spin" />
+          <Loader2 aria-hidden className="size-4 animate-spin" />
         ) : (
-          <Send aria-hidden />
+          <Send aria-hidden className="size-4 stroke-[2.5]" />
         )}
         {pending
           ? "Menyimpan…"
@@ -348,7 +359,7 @@ export function ReplyEditor({
   postId: string;
   reply?: CommunityReply;
   onDone?: () => void;
-  /** X-style composer directly under the post instead of the dialog form. */
+  /** Inline comic composer directly under the thread post. */
   inline?: boolean;
   viewerName?: string;
 }) {
@@ -382,13 +393,13 @@ export function ReplyEditor({
   if (inline && !reply) {
     return (
       <form
-        className="grid min-w-0 grid-cols-[2.5rem_minmax(0,1fr)] gap-3 border-b border-line px-4 py-3 sm:px-6"
+        className="comic-halftone-cream grid min-w-0 grid-cols-[2.75rem_minmax(0,1fr)] gap-3 border-[#181412] border-b-[2.5px] px-4 py-4 sm:px-6"
         onSubmit={submit}
       >
-        <Avatar className="size-10">
-          <AvatarFallback className="bg-panel-2 text-txt">
+        <Avatar className="comic-num-tile size-11 shrink-0 rounded-xl">
+          <AvatarFallback className="rounded-xl bg-[#ffd426] font-black text-[#181412] text-sm">
             {viewerName?.trim().charAt(0).toUpperCase() || (
-              <Globe2 aria-hidden className="size-5" />
+              <Sparkles aria-hidden className="size-5 stroke-[2.2]" />
             )}
           </AvatarFallback>
         </Avatar>
@@ -396,32 +407,42 @@ export function ReplyEditor({
           <label htmlFor="new-reply" className="sr-only">
             Tulis balasan
           </label>
-          <Textarea
-            id="new-reply"
-            required
-            minLength={5}
-            maxLength={3000}
-            value={body}
-            onChange={(e) => setBody(e.target.value)}
-            rows={2}
-            placeholder="Posting balasanmu…"
-            disabled={pending}
-            className="min-h-16 resize-y rounded-none border-0 bg-transparent px-0 py-2 text-base shadow-none ring-0 focus-visible:ring-0"
-          />
-          <div className="mt-2 flex min-w-0 flex-wrap items-center justify-between gap-2">
-            <p className="text-xs leading-relaxed text-dim">
+          <div className="rounded-2xl border-2 border-[#181412] bg-white px-3.5 py-2 shadow-[2.5px_2.5px_0_#181412] focus-within:ring-2 focus-within:ring-[#ffd426]">
+            <Textarea
+              id="new-reply"
+              required
+              minLength={5}
+              maxLength={3000}
+              value={body}
+              onChange={(e) => setBody(e.target.value)}
+              rows={2}
+              placeholder="Posting balasanmu…"
+              disabled={pending}
+              className="min-h-16 resize-y rounded-none border-0 bg-transparent px-0 py-1 font-medium text-[#181412] text-base shadow-none ring-0 placeholder:font-medium placeholder:text-[#7a6f68] focus-visible:ring-0"
+            />
+          </div>
+          <div className="mt-3 flex min-w-0 flex-wrap items-center justify-between gap-2">
+            <p className="font-semibold text-[#574c44] text-xs leading-relaxed">
               Balasan publik · samarkan data pribadi.
             </p>
             <Button
               disabled={pending}
-              className="min-h-11 rounded-full px-5 font-semibold"
+              className="comic-btn-blue min-h-11 rounded-xl px-5 font-black text-xs whitespace-nowrap"
               type="submit"
             >
+              {pending ? (
+                <Loader2 aria-hidden className="size-3.5 animate-spin" />
+              ) : (
+                <Send aria-hidden className="size-3.5 stroke-[2.5]" />
+              )}
               {pending ? "Menyimpan…" : "Kirim balasan"}
             </Button>
           </div>
           {error && (
-            <p role="alert" className="mt-2 text-sm text-danger">
+            <p
+              role="alert"
+              className="mt-2.5 rounded-xl border-2 border-[#ef4423] bg-[#fff1ec] px-3 py-2 font-bold text-[#b42318] text-sm"
+            >
               {error}
             </p>
           )}
@@ -432,7 +453,10 @@ export function ReplyEditor({
   return (
     <form className="flex flex-col gap-3" onSubmit={submit}>
       <Field>
-        <FieldLabel htmlFor={reply ? `reply-${reply.id}` : "new-reply"}>
+        <FieldLabel
+          htmlFor={reply ? `reply-${reply.id}` : "new-reply"}
+          className="font-black text-[#181412]"
+        >
           {reply ? "Ubah balasan" : "Tulis balasan"}
         </FieldLabel>
         <Textarea
@@ -444,19 +468,26 @@ export function ReplyEditor({
           onChange={(e) => setBody(e.target.value)}
           rows={4}
           placeholder="Bagikan sudut pandang, langkah yang kamu ketahui, atau sumber yang dapat diperiksa."
+          className="rounded-2xl border-2 border-[#181412] bg-[#fffdf7] font-medium text-[#181412] shadow-[2.5px_2.5px_0_#181412] focus-visible:bg-white focus-visible:ring-2 focus-visible:ring-[#ffd426]"
         />
-        <FieldDescription>
+        <FieldDescription className="font-semibold text-[#574c44]">
           Balasan bersifat publik. Hormati korban dan samarkan data pribadi.
         </FieldDescription>
       </Field>
       {error && (
-        <Alert variant="destructive" role="alert">
-          <AlertDescription>{error}</AlertDescription>
+        <Alert
+          variant="destructive"
+          role="alert"
+          className="rounded-2xl border-2 border-[#ef4423] bg-[#fff1ec] text-[#b42318]"
+        >
+          <AlertDescription className="font-bold text-[#b42318]">
+            {error}
+          </AlertDescription>
         </Alert>
       )}
       <Button
         disabled={pending}
-        className="min-h-11 w-fit rounded-full"
+        className="comic-btn-blue min-h-11 w-fit rounded-xl px-5 font-black text-xs whitespace-nowrap"
         type="submit"
       >
         {pending ? "Menyimpan…" : reply ? "Simpan balasan" : "Kirim balasan"}

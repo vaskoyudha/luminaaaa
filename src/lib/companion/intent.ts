@@ -1,5 +1,5 @@
 /** The user's conversational intent, never a risk verdict or a model label. */
-export type ConversationIntent = "incident" | "learning";
+export type ConversationIntent = "incident" | "learning" | "jobs";
 
 const ARTIFACT =
   /(https?:\/\/|www\.|\b[\w-]+\.(apk|pdf)\b|(?:\+62|62|0)8\d{7,12})/i;
@@ -39,6 +39,19 @@ export function wantsLearning(text: string): boolean {
   );
 }
 
+/** Mentioning jobs in a complaint is not permission to run a job search. */
+export function wantsJobSearch(text: string): boolean {
+  return (
+    !/\b(jangan|bukan|nggak|gak|ga|tidak|kok|malah)\b.{0,35}\b(lowongan|loker|kerja|pekerjaan|jobs?)\b/i.test(
+      text,
+    ) &&
+    !isIncidentNarrative(text) &&
+    /\b(cari(?:kan)?|temukan|mau|ingin|butuh|rekomendasi(?:kan)?)\b.{0,60}\b(lowongan|loker|kerja|pekerjaan|jobs?)\b/i.test(
+      text,
+    )
+  );
+}
+
 const EXPLICIT_URL = /https?:\/\/[^\s<>"']+/i;
 const LINK_NOUN = /\b(link|tautan|url|website|situs|domain|alamat)\b/i;
 const LINK_VERB =
@@ -67,6 +80,13 @@ export function wantsLinkCheck(text: string): boolean {
 export function conversationIntent(text: string): ConversationIntent | null {
   if (isIncidentNarrative(text)) return "incident";
   if (wantsLearning(text)) return "learning";
+  if (
+    wantsJobSearch(text) &&
+    !ARTIFACT.test(text) &&
+    !CHECK_REQUEST.test(text)
+  ) {
+    return "jobs";
+  }
   return null;
 }
 

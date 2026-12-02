@@ -1,6 +1,12 @@
 "use client";
 
-import { GraduationCap, ShieldCheck, UserRound, X } from "lucide-react";
+import {
+  Briefcase,
+  GraduationCap,
+  ShieldCheck,
+  UserRound,
+  X,
+} from "lucide-react";
 import {
   type KeyboardEvent,
   useCallback,
@@ -12,6 +18,7 @@ import {
   AccountPanel,
   type SettingsSession,
 } from "@/components/profil/settings-account-panel";
+import { JobsPanel } from "@/components/profil/settings-jobs-panel";
 import { ProgressPanel } from "@/components/profil/settings-progress-panel";
 import { SecurityPanel } from "@/components/profil/settings-security-panel";
 import { useProfileProgress } from "@/components/profil/use-profile-progress";
@@ -29,10 +36,11 @@ import type {
   AccountView,
   SessionView,
 } from "@/lib/auth/account-view";
+import { useSavedLoker } from "@/lib/loker/use-saved";
 import { BADGE_LABEL } from "@/lib/progress";
 import { cn } from "@/lib/utils";
 
-export type ProfileSection = "profil" | "kemajuan" | "privasi";
+export type ProfileSection = "profil" | "kemajuan" | "loker" | "privasi";
 
 const SECTIONS: Array<{
   id: ProfileSection;
@@ -41,6 +49,7 @@ const SECTIONS: Array<{
 }> = [
   { id: "profil", label: "Akun", icon: UserRound },
   { id: "kemajuan", label: "Kemajuan", icon: GraduationCap },
+  { id: "loker", label: "Lowongan", icon: Briefcase },
   { id: "privasi", label: "Privasi & keamanan", icon: ShieldCheck },
 ];
 
@@ -52,6 +61,10 @@ const COPY: Record<ProfileSection, { title: string; description: string }> = {
   kemajuan: {
     title: "Kemajuan belajar",
     description: "Modul dan lencana yang tersimpan di akunmu.",
+  },
+  loker: {
+    title: "Lowongan tersimpan",
+    description: "Lowongan yang kamu simpan di perangkat ini.",
   },
   privasi: {
     title: "Privasi & keamanan",
@@ -82,6 +95,7 @@ export function ProfileDialog({
     error: progressError,
     total,
   } = useProfileProgress(section !== null);
+  const { saved } = useSavedLoker();
 
   const done = progress?.completedModules.length ?? 0;
   const pct = Math.min(100, Math.round((done / total) * 100));
@@ -272,6 +286,9 @@ export function ProfileDialog({
                         badges={badges}
                       />
                     )
+                  ) : null}
+                  {item.id === "loker" ? (
+                    <JobsPanel savedCount={saved.length} />
                   ) : null}
                   {item.id === "privasi" ? (
                     <SecurityPanel sessions={sessions} />
